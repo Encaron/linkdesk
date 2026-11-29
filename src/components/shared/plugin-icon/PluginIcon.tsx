@@ -85,6 +85,11 @@ export function PluginIcon({ pluginId, manifest, sharedIcons, className, alt = "
   // （mask ＋ --icon-ink 随主题墨色；VS Code product-icon 语义，彩色身份图不走本面）
   if (resolved.sharedName) {
     const def = sharedIcons?.[resolved.sharedName];
+    // 🔴 2026-11-30（台账 #9）：`render: "image"` = 彩色原图直渲（品牌 logo），不再压成剪影；
+    //    缺省仍走 ink 剪影（四枚本体组图标零变化）。
+    if (def?.url && def.render === "image") {
+      return <img className={`plugin-icon plugin-icon--img ${className ?? ""}`} src={def.url} alt="" aria-hidden="true" />;
+    }
     if (def?.url) {
       const mask = `url("${def.url}")`;
       return (

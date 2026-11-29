@@ -67,10 +67,13 @@ export interface IconContribution {
   default: {
     fontPath?: string;
     fontCharacter?: string;
-    /** Image asset default（04 内置配置组图标 2026-11-18）——解析为绝对 URL；池侧按 **ink 剪影**渲染
-     *  （mask ＋ --icon-ink，VS Code product-icon 语义：共享图标天然单色随主题墨色）。彩色身份图请走
-     *  自己的 icon/marketIcon，不走本面。 */
+    /** Image asset default（04 内置配置组图标 2026-11-18）——解析为绝对 URL；池侧默认按 **ink 剪影**渲染
+     *  （mask ＋ --icon-ink，VS Code product-icon 语义：共享图标天然单色随主题墨色）。
+     *  🔴 `render: "image"` = **彩色原图直渲**（2026-11-30 台账 #9 用户拍板）：品牌 logo 这类
+     *  「自带配色、换了就该整体换」的标识走这个档——仍是共享图标单源（换文件即换全站），
+     *  但不再被压成单色剪影。缺省 = ink（既有四枚本体组图标行为不变）。 */
     url?: string;
+    render?: "ink" | "image";
   };
 }
 

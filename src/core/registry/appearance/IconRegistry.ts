@@ -195,10 +195,10 @@ class IconRegistryImpl extends RegistryBase {
 
   /** 池侧渲染快照——iconSource:"shared" 按名查的定义表（随 iconTheme:changed 广播进池，
    *  池 preload 回放缓存兜「晚订阅」竞态；外观仲裁同源，宿主默认项与插件贡献项同表） */
-  getSharedIconsSnapshot(): Record<string, { fontPath?: string; fontCharacter?: string; url?: string }> {
-    const out: Record<string, { fontPath?: string; fontCharacter?: string; url?: string }> = {};
+  getSharedIconsSnapshot(): Record<string, { fontPath?: string; fontCharacter?: string; url?: string; render?: "ink" | "image" }> {
+    const out: Record<string, { fontPath?: string; fontCharacter?: string; url?: string; render?: "ink" | "image" }> = {};
     for (const [id, icon] of this.icons) {
-      out[id] = { ...(icon.default.url !== undefined ? { url: icon.default.url } : {}), ...(icon.default.fontPath !== undefined ? { fontPath: icon.default.fontPath } : {}), ...(icon.default.fontCharacter !== undefined ? { fontCharacter: icon.default.fontCharacter } : {}) };
+      out[id] = { ...(icon.default.url !== undefined ? { url: icon.default.url } : {}), ...(icon.default.fontPath !== undefined ? { fontPath: icon.default.fontPath } : {}), ...(icon.default.fontCharacter !== undefined ? { fontCharacter: icon.default.fontCharacter } : {}), ...(icon.default.render !== undefined ? { render: icon.default.render } : {}) };
     }
     return out;
   }

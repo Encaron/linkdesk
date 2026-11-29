@@ -6,7 +6,8 @@
 
 import { getCommands, resolveCommandOwnership } from "../../../registry/commands/CommandRegistry";
 import { isRemoteSource } from "../install";
-import { resolvePluginManifestForDisplay } from "../../../../pluginLoader/display/displayService";
+import { resolvePluginManifestForDisplay, resolvePluginDisplayText } from "../../../../pluginLoader/display/displayService";
+import i18n from "../../../../i18n";
 import type {
   PluginInstallRequestOpts,
   PluginLocalInstallResult,
@@ -161,7 +162,19 @@ export async function handlePluginManagerMethod(method: string, args: unknown[])
       const installed = new Set(_pluginAPI!.getListPluginManifests().map((p) => p.pluginId));
       return getCommands().map(({ handler: _h, ...rest }) => {
         const owner = resolveCommandOwnership(rest.id).pluginId;
-        return { ...rest, pluginId: owner, shellOwned: !installed.has(owner) };
+        // 🔴 显示文本**宿主边界解析**（2026-11-30 · 台账 #15）：命令 category 是**声明用的中文原文**
+        //    （壳命令注册处 `category: "视图"`、插件 manifest 同名），字典在壳侧/插件字典里。
+        //    旧实现把原文直接透给池 ⇒ 英文界面里设置页分组标题全是中文（用户反复报的翻译问题根因）。
+        //    解析规则＝**按归属选命名空间**：壳内属主走壳默认字典 i18n.t；已装插件走插件命名空间
+        //    （resolvePluginDisplayText，与 manifest 显示文本同一条链）。缺键 → 原文兜底（i18next 语义）。
+        //    ⛔ 消费端（设置页）不得再各自维护第二套分类翻译。
+        const shellOwned = !installed.has(owner);
+        const category = rest.category
+          ? shellOwned
+            ? i18n.t(rest.category)
+            : resolvePluginDisplayText(owner, rest.category)
+          : rest.category;
+        return { ...rest, category, pluginId: owner, shellOwned };
       });
     }
     // E6#111b（H3 修点）：命令归属查询——池侧 on-command 激活取真属主。

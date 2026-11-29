@@ -35,8 +35,11 @@ export interface ResolvedIcon {
 export interface SharedIconDefault {
   fontPath?: string;
   fontCharacter?: string;
-  /** 图片资产默认项——PluginIcon 按 **ink 剪影**渲染（mask ＋ --icon-ink，VS Code product-icon 语义） */
+  /** 图片资产默认项——默认按 **ink 剪影**渲染（mask ＋ --icon-ink，VS Code product-icon 语义）；
+   *  `render: "image"` = 彩色原图直渲（品牌 logo 档，2026-11-30 台账 #9） */
   url?: string;
+  /** 渲染档：缺省 ink（剪影）／image（彩色原图） */
+  render?: "ink" | "image";
 }
 
 /** manifest 中图标相关的最小结构——函数只消费这两字段，任何 manifest 形状（完整 PluginManifest /

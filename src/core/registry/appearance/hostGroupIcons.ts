@@ -24,12 +24,16 @@ const HOST_GROUP_ICONS = [
   // 2026-11-30（快捷键页改版 · 台账 #9）：**软件品牌标 = 壳声明的共享图标**——
   // `app.brand` 指向唯一真源 `assets/logo.svg`（与 titleBar.logoUrl / 关于页同一句 getAssetPath，硬约束 12）。
   // 消费方：任何要显示「壳/内置命令」身份图标的地方（快捷键页导航等）按名引用——换 logo 只改这一个资产文件。
-  { id: "app.brand", file: "assets/logo.svg", description: "LinkDesk brand logo — single source for the shell identity icon" },
+  { id: "app.brand", file: "assets/logo.svg", description: "LinkDesk brand logo — single source for the shell identity icon", render: "image" as const },
 ] as const;
 
 export function registerHostGroupIcons(): void {
   for (const it of HOST_GROUP_ICONS) {
     if (IconRegistry.hasIcon(it.id)) continue;
-    IconRegistry.registerIcon(it.id, { description: it.description, default: { url: getAssetPath(it.file) } }, undefined);
+    IconRegistry.registerIcon(
+      it.id,
+      { description: it.description, default: { url: getAssetPath(it.file), ...("render" in it ? { render: it.render } : {}) } },
+      undefined,
+    );
   }
 }
