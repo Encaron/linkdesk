@@ -71,6 +71,14 @@ export const FIXTURE_RE = /\.fixture\.[cm]?[jt]sx?$/;
  */
 export const EXCEPTIONS = [
   {
+    file: `${SHARED_DIR}/host-language/useHostLanguage.ts`,
+    id: "direct-host-bridge",
+    why: "语言订阅本质是宿主状态：插件自建 i18n 实例时默认单例收不到 languageChanged（2026-11-30 实测），"
+      + "必须读 `window.linkdesk.configuration.onDidChangeConfiguration('app.language')` 这层既有契约面；"
+      + "不涉及路径/配置键特判/业务语义（K 类宿主知识另有门禁）。",
+    until: "触发条件＝宿主新增「语言变更」专用契约事件（届时本件改订阅该事件、摘除本例外）",
+  },
+  {
     file: `${SHARED_DIR}/context-menu/ContextMenu.tsx`,
     id: "direct-host-bridge",
     why: "存量：E5.5#7-p5 有意走桥（`function lk() { return window.linkdesk; }`，菜单项动作走 executeCommand）。"

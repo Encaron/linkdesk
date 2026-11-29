@@ -15,10 +15,15 @@
  * useEffect(() => { void loadResolvedData(); }, [langVersion]);
  * ```
  *
- * ── 纯度（R6：共享件零壳依赖）──
- * 只用 `react-i18next` 的**自身上下文实例**（`useTranslation().i18n`）订阅 `languageChanged`；
- * ⛔ 不 import 壳 i18n 单例、⛔ 不碰 `window.linkdesk`（共享件不得持有宿主知识）。
- * 池侧插件 i18n 由宿主统一切语言 ⇒ 该事件必到（设置页自身文案即时切换即此通道）。
+ * ── 双通道（缺一不可，实测依据）──
+ *   · `i18next.languageChanged`（默认单例）——页面级组件用它，语言一变即到；
+ *   · **宿主配置 `configuration.onDidChangeConfiguration("app.language")`** ——插件若自建 i18n 实例
+ *     （`createInstance`），默认单例收不到它的 `languageChanged`（2026-11-30 实测：设置页导航会切、
+ *     经本 hook 的数据不切）⇒ 必须再走宿主配置通道。池侧这是既有契约面（preload 已暴露）。
+ *
+ * ⚠️ R6 例外登记（`scripts/check-shared-components-zero-shell-deps.mjs`）：本件读取
+ *   `window.linkdesk.configuration.onDidChangeConfiguration` —— 语言订阅本质是**宿主状态**，
+ *   与「共享件不得持有宿主业务知识」不同类（不涉及路径/配置键特判/业务语义）。
  *
  * ── 语义 ──
  *   · 返回单调递增版本号（首帧 0），语言变更后 +1；
@@ -26,10 +31,9 @@
  *   · 卸载清定时器与订阅（⛔ 不留僵尸回调）。
  */
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import i18nDefault from "i18next";
 
 export function useHostLanguage(): number {
-  const { i18n } = useTranslation();
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -38,12 +42,16 @@ export function useHostLanguage(): number {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => setVersion((v) => v + 1), 120);
     };
-    i18n.on("languageChanged", bump);
+    i18nDefault.on("languageChanged", bump);
+    const unsub = window.linkdesk?.configuration?.onDidChangeConfiguration?.((key: string) => {
+      if (key === "app.language" || key.startsWith("app.language")) bump();
+    });
     return () => {
-      i18n.off("languageChanged", bump);
+      i18nDefault.off("languageChanged", bump);
+      unsub?.();
       if (timer) clearTimeout(timer);
     };
-  }, [i18n]);
+  }, []);
 
   return version;
 }
