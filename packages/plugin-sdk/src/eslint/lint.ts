@@ -1,5 +1,5 @@
 /**
- * `runPluginLint()`——`npm run lint` 门禁编排（E6#54d）：eslint 规则腿 + **十五条** check 扫描腿双轨。
+ * `runPluginLint()`——`npm run lint` 门禁编排（E6#54d）：eslint 规则腿 + **十六条** check 扫描腿双轨。
  * ⚠️ 条数 = 下面 `legs` 数组的长度（今天 13）——本行历史上漂过（曾写「七条」而实为 11），
  *    加腿时**同笔订正**这句话；`index.ts` 头部同一句同步。
  *
@@ -18,7 +18,7 @@
  * 规则正文见 32 号档 §一（R0–R3）；1.25 实测插件侧存量 **0**（18 仓 ＋ 夹具）⇒ 纯预防、零重发成本。
  *
  * 对标壳 check 同款双轨（07 §六·载体双轨）：eslint（`preset.ts` 的 `rules` 块 12 项注册规则，全 WARN）
- * 管 ts/tsx；**十五条移植脚本腿**管整工程（eslint 到不了 .css，ts/tsx 的 rgb()/hsl() 也归
+ * 管 ts/tsx；**十六条移植脚本腿**管整工程（eslint 到不了 .css，ts/tsx 的 rgb()/hsl() 也归
  * css-hardcode 补）——逐腿 id 见下方 `legs` 数组，此处不复列（历史上抄漏过一次）。
  * jscpd = 项目级可选（文档引导，不进编排）。
  *
@@ -46,6 +46,7 @@ import { runErrorEnvelopeCheck } from "./checks/error-envelope.js";
 import { runNativeTitleCheck } from "./checks/no-native-title.js";
 import { runMenuSlotCheck } from "./checks/menu-slots.js";
 import { runNoDuplicateNavCheck, runRawFormControlCheck } from "./checks/ui-reuse.js"; // T3-3：归一化组件复用（2026-11-30）
+import { runCachedResolvedTextCheck } from "./checks/cached-resolved-text.js"; // T3-5：已解析文本随语言变更重取（2026-11-30）
 import { runRetiredNameHint, type RetiredNameHint } from "./checks/retired-names.js";
 import { runCommandOwnershipCheck } from "./checks/command-ownership.js";
 import { runConfigOwnershipCheck } from "./checks/config-ownership.js";
@@ -96,7 +97,7 @@ export interface EslintRow {
 export interface PluginLintReport {
   files: number; // eslint 实际 lint 文件数
   eslintRows: EslintRow[]; // eslint 腿逐条偏离（含真 error——退出码依据）
-  legs: LintLeg[]; // **十五条** check 扫描腿（条数 = `runPluginLint` 里 `legs` 数组长度；id 见各自 CHECK_IDS，此处不复列——历史上抄漏过）
+  legs: LintLeg[]; // **十六条** check 扫描腿（条数 = `runPluginLint` 里 `legs` 数组长度；id 见各自 CHECK_IDS，此处不复列——历史上抄漏过）
   totalCheckViolations: number;
   tsconfigUsed: string | null; // 实际喂 import-x resolver 的 tsconfig（无则 null）
   /** 本仓 pluginId（命名空间腿的前缀来源；取不到 ⇒ null 且该腿 fail-closed 报红） */
@@ -385,6 +386,12 @@ export async function runPluginLint(root: string, options: PluginLintOptions = {
   const duplicateNav = runNoDuplicateNavCheck(absRoot);
   const rawFormControl = runRawFormControlCheck(absRoot);
   /**
+   * 🟡 T3-5（2026-11-30）：**已解析文本随语言变更重取**（`checks/cached-resolved-text.ts`）——
+   *   读取 getCommands/pluginManager.list 等宿主已解析文本、同文件却无语言订阅 ⇒ WARN。
+   *   人类口径：静态判不了「缓存了没重取」，本腿只当「同类第三次复发」的报警器（⛔ 不拦 CI）。
+   */
+  const cachedResolvedText = runCachedResolvedTextCheck(absRoot);
+  /**
    * 🔴 E6#111d（1.34）：第六条 check 腿 —— **配置键归属**（`checks/config-ownership.ts`）。
    *   三面：声明面（`contributes.configuration.properties` 的键）／弱默认值面（`contributes.configurationDefaults`
    *   的键）／运行时面（源码里 `registerConfiguration*` 第一个实参 = 身份字面量）。
@@ -528,6 +535,11 @@ export async function runPluginLint(root: string, options: PluginLintOptions = {
       label: "check-raw-form-control",
       violations: rawFormControl.violations,
     },
+    {
+      id: "linkdesk/no-cached-resolved-text（读取宿主已解析文本却无语言订阅——切语言会冻在旧语言；正解 useHostLanguage；WARN 参考）",
+      label: "check-cached-resolved-text",
+      violations: cachedResolvedText.violations,
+    },
   ];
   const totalCheckViolations =
     css.length +
@@ -545,7 +557,8 @@ export async function runPluginLint(root: string, options: PluginLintOptions = {
     menuSlots.violations.length +
     errorEnvelope.violations.length +
     duplicateNav.violations.length +
-    rawFormControl.violations.length;
+    rawFormControl.violations.length +
+    cachedResolvedText.violations.length;
 
   return {    files: results.length,
     eslintRows,

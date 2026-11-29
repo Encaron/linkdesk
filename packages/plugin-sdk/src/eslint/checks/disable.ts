@@ -66,6 +66,9 @@ export const CHECK_IDS = {
   /** T3-3（同上）：view 层裸 `<input`/`<select`/`<textarea` 判红——正解 = InlineInput / SelectBox（@linkdesk/ui）。
    *  豁免 = disable ＋ 理由（理由必填）。 */
   rawFormControl: "linkdesk/no-raw-form-control",
+  /** T3-5（2026-11-30）：**宿主已解析文本必须随语言变更重取**——getCommands/pluginManager.list/
+   *  resolvePluginDisplayText 等读取面，若同文件无语言订阅 ⇒ WARN（同类已复发两次：市场 8bd10d012、设置页快捷键页）。 */
+  cachedResolvedText: "linkdesk/no-cached-resolved-text",
 } as const;
 
 interface RawComment {

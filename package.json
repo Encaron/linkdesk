@@ -113,7 +113,9 @@
     "postinstall": "node -e \"try{require('fs').rmSync('node_modules/.vite',{recursive:true,force:true})}catch(e){}\" && node scripts/install-lefthook.mjs && node scripts/install-plugin-sdk-deps.mjs && node scripts/build-linkdesk-ui.mjs",
     "sync:plugin-ci": "node scripts/sync-plugin-ci.mjs",
     "sync:plugin-agents": "node scripts/sync-plugin-agents.mjs",
-    "pull:plugins": "node scripts/pull-all.mjs"
+    "pull:plugins": "node scripts/pull-all.mjs",
+    "audit:i18n-coverage": "node scripts/audit-i18n-coverage.mjs",
+    "audit:i18n-coverage:selftest": "node scripts/audit-i18n-coverage.mjs --self-test"
   },
   "dependencies": {
     "@linkdesk/ui": "file:./packages/linkdesk-ui",

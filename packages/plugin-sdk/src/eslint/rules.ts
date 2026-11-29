@@ -489,4 +489,6 @@ export const linkdeskRuleMap: Record<string, Rule.RuleModule> = {
   // 让 settings 仓照报错文案写的 disable-next-line（renderControl 裸 string 控件豁免）不报 not-found。
   "no-duplicate-nav": NOOP_CHECK_RULE,
   "no-raw-form-control": NOOP_CHECK_RULE,
+  // T3-5（2026-11-30）：已解析文本随语言变更重取腿（`checks/cached-resolved-text.ts`）——哑规则同上。
+  "no-cached-resolved-text": NOOP_CHECK_RULE,
 };

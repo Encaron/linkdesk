@@ -169,6 +169,9 @@
     "useDebouncedInput": {
       "since": "0.2.13"
     },
+    "useHostLanguage": {
+      "since": "0.2.68"
+    },
     "useStatusPolling": {
       "since": "0.2.40"
     }
@@ -387,5 +390,5 @@
       "since": "0.2.40"
     }
   },
-  "count": 126
+  "count": 127
 }

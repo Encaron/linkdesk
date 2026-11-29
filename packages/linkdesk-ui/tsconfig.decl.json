@@ -9,6 +9,7 @@
   },
   "include": [
     "../../src/components/shared/hooks/**/*.ts",
+    "../../src/components/shared/host-language/**/*.ts",
     "../../src/components/shared/overlay-portal/**/*.ts",
     "../../src/components/shared/overlay-portal/**/*.tsx",
     "../../src/components/shared/string-list-editor/**/*.ts",

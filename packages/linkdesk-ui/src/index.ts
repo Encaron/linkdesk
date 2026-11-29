@@ -9,7 +9,7 @@
  * 🔴 计数与 scripts/ui-surface.json 的 count 互为对账（E6#121 起机械校验，改导出面必同笔改这里）：
  *   - 52 组件（42 个 default 导出 + InlineInput / PluginIcon / FileIconResolver / SegmentPreviewText / SegmentPreviewSwatch / AiPolicyRiskLegend 具名
  *       + parseColor / formatColor / isCssVariableExpression 颜色工具）
- *   - 4 hooks（useClickPreview / useClipboardKeys / useDebouncedInput / useStatusPolling）
+ *   - 5 hooks（useClickPreview / useClipboardKeys / useDebouncedInput / useStatusPolling / useHostLanguage）
  *   - 24 helpers（pickIdentityArt / DEFAULT_PLUGIN_IDENTITY_URI / inferSliderStep / urlSourceKey /
  *       CONFIG_NONE_SENTINEL / MIX_FOLLOW_THEME_SENTINEL / SETTINGS_UI_HINTS / SETTINGS_RENDER_HINTS /
  *       isSettingsUiHint / SETTINGS_HIDDEN_HINTS / isSettingsHiddenHint / formatEffectiveValue / splitStringList /
@@ -101,6 +101,7 @@ export { formatEffectiveValue } from "@shared/effective-badge/formatEffectiveVal
 export { splitStringList } from "@shared/string-list-editor/splitStringList";
 // ReadOnlyText 升级带来的轮询能力（可独立导出复用）
 export { useStatusPolling } from "@shared/readonly-text/useStatusPolling";
+export { useHostLanguage } from "@shared/host-language/useHostLanguage";
 export { default as BackgroundImagePicker } from "@shared/image-picker/BackgroundImagePicker";
 export { default as EffectiveBadge } from "@shared/effective-badge/EffectiveBadge";
 export { default as SourceBadge } from "@shared/source-badge/SourceBadge";

@@ -20,7 +20,7 @@ export interface UiSurfaceLedger {
 }
 
 export const UI_SURFACE_LEDGER: UiSurfaceLedger = {
-  shellVersion: "0.2.67",
+  shellVersion: "0.2.68",
   components: {
     "AiConfirmCard": { since: "0.2.64" },
     "AiPolicyPicker": { since: "0.2.62" },
@@ -79,6 +79,7 @@ export const UI_SURFACE_LEDGER: UiSurfaceLedger = {
     "useClickPreview": { since: "0.2.13" },
     "useClipboardKeys": { since: "0.2.13" },
     "useDebouncedInput": { since: "0.2.13" },
+    "useHostLanguage": { since: "0.2.68" },
     "useStatusPolling": { since: "0.2.40" },
   },
   helpers: {
