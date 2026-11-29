@@ -67,6 +67,7 @@ export const UI_SURFACE = [
   "src/components/shared/markdown-view/**",
   "src/components/shared/number-input/**",
   "src/components/shared/readonly-text/**", // M4 AI#38.12：只读文本展示件（P-2 拍板 A）
+  "src/components/shared/host-language/**", // 2026-11-30：useHostLanguage——已解析文本随语言变更重取（共享 hook 唯一实现）
   "src/components/shared/overlay-portal/**",
   "src/components/shared/open-with-picker/**", // 2026-10-05「文件打开方式」**纠正案 4.5**：打开方式选择器转正归壳（共享件）
   "src/components/shared/plugin-card/**", // 2026-10-05「文件打开方式」案 4A：按插件浏览插件卡（共享件）

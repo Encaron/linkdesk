@@ -15,20 +15,23 @@
  * useEffect(() => { void loadResolvedData(); }, [langVersion]);
  * ```
  *
- * ── 语义 ──
- *   · 返回一个**单调递增的版本号**（首帧 0）；语言变更后 +1；
- *   · 双通道：i18n `languageChanged`（插件自身 i18next 已跟随宿主）+ 宿主配置
- *     `onDidChangeConfiguration("app.language")`（池侧契约面，壳切语言即到）；
- *   · 120ms 去抖合并（等壳侧 i18n 也切完，避免抢跑拿到旧语言 —— 对齐 useUserOverridesIpc 同款）；
- *   · 卸载时清定时器与订阅（⛔ 不留僵尸回调，硬约束 19 精神）。
+ * ── 纯度（R6：共享件零壳依赖）──
+ * 只用 `react-i18next` 的**自身上下文实例**（`useTranslation().i18n`）订阅 `languageChanged`；
+ * ⛔ 不 import 壳 i18n 单例、⛔ 不碰 `window.linkdesk`（共享件不得持有宿主知识）。
+ * 池侧插件 i18n 由宿主统一切语言 ⇒ 该事件必到（设置页自身文案即时切换即此通道）。
  *
- * ⚠️ 本件不读 `window.linkdesk` 之外的宿主内部（池/壳两侧都用 preload 契约面）。
+ * ── 语义 ──
+ *   · 返回单调递增版本号（首帧 0），语言变更后 +1；
+ *   · 120ms 去抖合并（等壳侧 i18n 也切完，避免抢跑拿到旧语言 —— 对齐 useUserOverridesIpc 同款）；
+ *   · 卸载清定时器与订阅（⛔ 不留僵尸回调）。
  */
 import { useEffect, useState } from "react";
-import i18n from "i18next";
+import { useTranslation } from "react-i18next";
 
 export function useHostLanguage(): number {
+  const { i18n } = useTranslation();
   const [version, setVersion] = useState(0);
+
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const bump = () => {
@@ -36,14 +39,11 @@ export function useHostLanguage(): number {
       timer = setTimeout(() => setVersion((v) => v + 1), 120);
     };
     i18n.on("languageChanged", bump);
-    const unsub = window.linkdesk?.configuration?.onDidChangeConfiguration?.((key: string) => {
-      if (key === "app.language" || key.startsWith("app.language")) bump();
-    });
     return () => {
       i18n.off("languageChanged", bump);
-      unsub?.();
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [i18n]);
+
   return version;
 }

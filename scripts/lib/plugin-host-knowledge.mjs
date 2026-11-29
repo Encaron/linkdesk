@@ -6,6 +6,28 @@
  * 判据正文见 `docs/04-软件更新/已落地/插件语义归属-设置与生态/03-门禁与验收/01-机械门禁.md`。
  */
 
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/**
+ * 宿主声明的**共享图标 id**（`src/core/registry/appearance/hostGroupIcons.ts` 的 `id:` 字面量）。
+ * K3 的语义是「不得特判宿主**配置键**」；共享图标 id 是**宿主声明的身份资产名**（app.brand 等），
+ * 消费方按名引用正是归一化正解（2026-11-30：设置页用 app.brand 显示软件 logo）。
+ * ⇒ K3 精确化：只排除**宿主已声明**的图标 id，其余 app.* 照旧判红（⛔ 不放宽成「随便写 app.* 都行」）。
+ */
+const HOST_SHARED_ICON_IDS = (() => {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const f = join(here, "..", "..", "src", "core", "registry", "appearance", "hostGroupIcons.ts");
+    if (!existsSync(f)) return new Set();
+    const src = readFileSync(f, "utf8");
+    return new Set([...src.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]));
+  } catch {
+    return new Set();
+  }
+})();
+
 export const RULES = {
   K1: "插件不得拼宿主路径（appDataDir / userData / %APPDATA%）",
   K2: "插件不得持有宿主域字符串（defaultPathKind）",
@@ -52,8 +74,14 @@ export function scanPluginSource(src, meta) {
   pushAll(out, "K1", src, /\b(?:appDataDir|APPDATA|AppData[\\/]Roaming|userData)\b/g);
   // K2 域字符串令牌
   pushAll(out, "K2", src, /\bdefaultPathKind\b/g);
-  // K3 设置插件不得特判宿主配置键（app.* 字面量）
-  if (isSettings) pushAll(out, "K3", src, /["']app\.[\w.-]+["']/g);
+  // K3 设置插件不得特判宿主配置键（app.* 字面量）——宿主已声明的共享图标 id 除外（见 HOST_SHARED_ICON_IDS）
+  if (isSettings) {
+    for (const m of src.matchAll(/["'](app\.[\w.-]+)["']/g)) {
+      const id = m[1];
+      if (HOST_SHARED_ICON_IDS.has(id)) continue;
+      out.push({ rule: "K3", line: lineOf(src, m.index ?? 0), excerpt: excerptAt(src, m.index ?? 0) });
+    }
+  }
   // K4 系统调用
   pushAll(out, "K4", src, /\b(?:shell\s*\.\s*openPath|dialog\s*\.\s*showOpenDialog|child_process|node:child_process)\b/g);
   // K7 本地路径工具实现——`hostPath.ts` 是唯一准许的转入口（函数体只有一次宿主调用）

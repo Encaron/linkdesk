@@ -116,6 +116,9 @@
         //   的唯一消费方 = @linkdesk/ui lib 构建（packages/ 域）+ 插件 dist 消费——knip
         //   壳 scope 断边误报 unused。仍活：@linkdesk/ui dist 即由它们构建。详见 08-共享hook归位.md。
         //   🔴 2026-11-20：useDebouncedInput 条目已摘除——knip 图内已见其消费方（豁免冗余，knip 自己报）。
+        // 2026-11-30（T3-5）：useHostLanguage 唯一消费方 = @linkdesk/ui lib 构建（packages/ 域）＋
+        //   插件 dist（settings 等）——壳 scope 静态图断边，与上面 hooks 同型（仍活：ui dist 由它构建）。
+        "src/components/shared/host-language/useHostLanguage.ts",
         "src/components/shared/hooks/useClickPreview.ts",
         "src/components/shared/hooks/useClipboardKeys.ts",
         // E6#120 同型（04「悬停提示系统」件 1，2026-09-27）：HintTip 的壳内消费方 = 属性式（插件/壳侧写

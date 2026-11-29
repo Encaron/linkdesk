@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { findUiReuseSites, runNoDuplicateNavCheck, runRawFormControlCheck } from "./ui-reuse.js";
+import { runNoDuplicateNavCheck, runRawFormControlCheck } from "./ui-reuse.js";
 
 function withPlugin(files: Record<string, string>, fn: (root: string) => void): void {
   const base = mkdtempSync(join(tmpdir(), "ui-reuse-"));
