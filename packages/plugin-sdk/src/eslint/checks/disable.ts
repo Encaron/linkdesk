@@ -58,6 +58,14 @@ export const CHECK_IDS = {
   /** T14：插件**不得自造壳保留错误码**（🔴 进腿）——清单唯一来源 = `@linkdesk/contracts` 的
    *  `SHELL_ERROR_CODES`（SDK ⛔ 本地另存字面量表）。 */
   reservedShellErrorCode: "linkdesk/no-reserved-shell-error-code",
+  /** T3-3（2026-11-30 归一化机械检查）：**导航渲染单一实现**——JSX className 含
+   *  `nav-item`/`nav-label`/`nav-count` 的元素只允许出现在共享渲染件（路径含 /shared/）里
+   *  （`checks/ui-reuse.ts`）。真实事故：快捷键页自造第二个导航 → 图标/中文显示名全丢（1.0.60 实机打回）。
+   *  正解 = 复用共享渲染件（settings = src/views/shared/SettingsNavList.tsx 形态）；豁免 = disable ＋ 理由。 */
+  navSingleImplementation: "linkdesk/no-duplicate-nav",
+  /** T3-3（同上）：view 层裸 `<input`/`<select`/`<textarea` 判红——正解 = InlineInput / SelectBox（@linkdesk/ui）。
+   *  豁免 = disable ＋ 理由（理由必填）。 */
+  rawFormControl: "linkdesk/no-raw-form-control",
 } as const;
 
 interface RawComment {

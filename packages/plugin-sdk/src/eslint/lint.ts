@@ -1,5 +1,5 @@
 /**
- * `runPluginLint()`——`npm run lint` 门禁编排（E6#54d）：eslint 规则腿 + **十三条** check 扫描腿双轨。
+ * `runPluginLint()`——`npm run lint` 门禁编排（E6#54d）：eslint 规则腿 + **十五条** check 扫描腿双轨。
  * ⚠️ 条数 = 下面 `legs` 数组的长度（今天 13）——本行历史上漂过（曾写「七条」而实为 11），
  *    加腿时**同笔订正**这句话；`index.ts` 头部同一句同步。
  *
@@ -18,7 +18,7 @@
  * 规则正文见 32 号档 §一（R0–R3）；1.25 实测插件侧存量 **0**（18 仓 ＋ 夹具）⇒ 纯预防、零重发成本。
  *
  * 对标壳 check 同款双轨（07 §六·载体双轨）：eslint（`preset.ts` 的 `rules` 块 12 项注册规则，全 WARN）
- * 管 ts/tsx；**十三条移植脚本腿**管整工程（eslint 到不了 .css，ts/tsx 的 rgb()/hsl() 也归
+ * 管 ts/tsx；**十五条移植脚本腿**管整工程（eslint 到不了 .css，ts/tsx 的 rgb()/hsl() 也归
  * css-hardcode 补）——逐腿 id 见下方 `legs` 数组，此处不复列（历史上抄漏过一次）。
  * jscpd = 项目级可选（文档引导，不进编排）。
  *
@@ -45,6 +45,7 @@ import { runGlobalKeyListenerCheck } from "./checks/no-global-key-listener.js";
 import { runErrorEnvelopeCheck } from "./checks/error-envelope.js";
 import { runNativeTitleCheck } from "./checks/no-native-title.js";
 import { runMenuSlotCheck } from "./checks/menu-slots.js";
+import { runNoDuplicateNavCheck, runRawFormControlCheck } from "./checks/ui-reuse.js"; // T3-3：归一化组件复用（2026-11-30）
 import { runRetiredNameHint, type RetiredNameHint } from "./checks/retired-names.js";
 import { runCommandOwnershipCheck } from "./checks/command-ownership.js";
 import { runConfigOwnershipCheck } from "./checks/config-ownership.js";
@@ -95,7 +96,7 @@ export interface EslintRow {
 export interface PluginLintReport {
   files: number; // eslint 实际 lint 文件数
   eslintRows: EslintRow[]; // eslint 腿逐条偏离（含真 error——退出码依据）
-  legs: LintLeg[]; // **十三条** check 扫描腿（条数 = `runPluginLint` 里 `legs` 数组长度；id 见各自 CHECK_IDS，此处不复列——历史上抄漏过）
+  legs: LintLeg[]; // **十五条** check 扫描腿（条数 = `runPluginLint` 里 `legs` 数组长度；id 见各自 CHECK_IDS，此处不复列——历史上抄漏过）
   totalCheckViolations: number;
   tsconfigUsed: string | null; // 实际喂 import-x resolver 的 tsconfig（无则 null）
   /** 本仓 pluginId（命名空间腿的前缀来源；取不到 ⇒ null 且该腿 fail-closed 报红） */
@@ -375,6 +376,15 @@ export async function runPluginLint(root: string, options: PluginLintOptions = {
    */
   const commandOwnership = runCommandOwnershipCheck(absRoot);
   /**
+   * 🔴 T3-3（2026-11-30 归一化机械检查，用户拍板「归一化必须上机械检查」）：双判据腿（`checks/ui-reuse.ts`）——
+   *   ① **导航渲染单一实现**（className 含 nav-item/label/count 只许 /shared/ 共享渲染件——
+   *      settings 1.0.60 双导航事故的机械牙：自造第二个导航 ⇒ 图标/中文显示名全丢）；
+   *   ② view 层裸 input/select/textarea 判红（正解 InlineInput/SelectBox）。
+   *   豁免 = disable ＋ 理由（两 id 各自）；⚠️ 刻意不去重（独立统计/独立收紧——与 command-ownership 同口径）。
+   */
+  const duplicateNav = runNoDuplicateNavCheck(absRoot);
+  const rawFormControl = runRawFormControlCheck(absRoot);
+  /**
    * 🔴 E6#111d（1.34）：第六条 check 腿 —— **配置键归属**（`checks/config-ownership.ts`）。
    *   三面：声明面（`contributes.configuration.properties` 的键）／弱默认值面（`contributes.configurationDefaults`
    *   的键）／运行时面（源码里 `registerConfiguration*` 第一个实参 = 身份字面量）。
@@ -508,6 +518,16 @@ export async function runPluginLint(root: string, options: PluginLintOptions = {
       label: "check-error-envelope",
       violations: errorEnvelope.violations,
     },
+    {
+      id: "linkdesk/no-duplicate-nav（导航渲染单一实现——className 含 nav-item/label/count 只许 /shared/ 共享渲染件；正解 = 复用 SettingsNavList 形态；走 disable + 理由）",
+      label: "check-duplicate-nav",
+      violations: duplicateNav.violations,
+    },
+    {
+      id: "linkdesk/no-raw-form-control（view 层裸 input/select/textarea 判红——正解 = InlineInput / SelectBox；走 disable + 理由）",
+      label: "check-raw-form-control",
+      violations: rawFormControl.violations,
+    },
   ];
   const totalCheckViolations =
     css.length +
@@ -523,7 +543,9 @@ export async function runPluginLint(root: string, options: PluginLintOptions = {
     globalKeys.violations.length +
     nativeTitle.violations.length +
     menuSlots.violations.length +
-    errorEnvelope.violations.length;
+    errorEnvelope.violations.length +
+    duplicateNav.violations.length +
+    rawFormControl.violations.length;
 
   return {    files: results.length,
     eslintRows,
