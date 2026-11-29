@@ -1,16 +1,17 @@
 <!doctype html>
 <!-- mockup 仅示意，真实实现走 var(--xxx) + ThemeEngine。设计系统基线 = ui-ux-pro-max（2026-11-29）。
-     🔴 第 4 版（2026-11-29，#4 轮批评修正）：
-       · 侧栏只显示一级（归属身份）；二级分组回到主区分节（普通设置同款：左栏一级、主区分节标题）——⛔ 二级不进侧栏
-       · 分组名 = 03-台账 v2 成品定稿（file-tree 4 组 / marketplace 4 组 / serial 4 组 / settings 2 组 / editor 1 组，中英齐）
-       · 命令 id/标题 = 各仓 plugin.json 真值；editor 已核实（1 条，无隐藏命令）
-       · 零兼容旧版：不设降级路径，插件抬 minAppVersion（04 档头死命令）
-     同一文件原地改（第 1–4 版均覆盖本文件）。任务编号 = 04-任务清单.md。 -->
+     🔴 第 5 版（2026-11-30，#5 实机打回返工方案）：
+       · 计数诚实——侧栏计数 ≡ 点击后主区可见行数（同一 filtered 集合）；⛔ 折叠藏行（D2 改判：废除折叠）
+       · 归一化组件层落地——导航=PluginIcon 形态（manifest icon）＋中文显示名（宿主解析）；⛔ pluginId 直渲
+       · 壳内属主归并——app＋ai-bridge → 一个身份「内置命令」（称谓候选待拍板：内置命令/LinkDesk/系统）
+       · 需参数/内部 → 只打徽标不折叠（「需参数 / 内部」chip 整个删除）
+       · 冲突 chip 零态中性化（0 = 灰，不再红）；排序 = SelectBox 下拉（删「默认排序」提示行）；删底部说明文字
+     任务编号 = 04 C′ 波（T1-R1…R5）。第 1–4 版均覆盖本文件。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>设置插件-快捷键页改版 · 可操作布局图（第 4 版·一级侧栏＋主区分节）</title>
+<title>设置插件-快捷键页改版 · 可操作布局图（第 5 版·计数诚实＋组件同源）</title>
 <style>
   :root{
     --bg-window:#1e1e23; --bg-card:#24242b; --bg-input:#191920;
@@ -72,80 +73,95 @@
   .settings-tab:hover{color:var(--text-primary)}
   .settings-tab.active{color:var(--text-primary);border-bottom-color:var(--accent)}
   .settings-search-bar{display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border);gap:8px}
-  .settings-search-input{flex:1;max-width:360px;display:flex;align-items:center;gap:7px;background:var(--bg-input);
-                         border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px 9px}
+  .settings-search-input{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--bg-input);
+                         border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px 8px}
   .settings-search-input:focus-within{border-color:var(--accent)}
   .settings-search-input input{flex:1;background:none;border:0;outline:0;color:var(--text-primary);font-size:var(--font-size-md)}
   .settings-search-input input::placeholder{color:var(--text-muted)}
   .settings-search-input svg{width:13px;height:13px;color:var(--text-muted);flex:none}
   .btn{border:1px solid var(--border);background:var(--bg-input);color:var(--text-secondary);border-radius:var(--radius-sm);
-       padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+       padding:4px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
   .btn:hover{background:var(--hover-overlay);color:var(--text-primary)}
   .btn.recording{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
   .btn .dot{width:8px;height:8px;border-radius:50%;background:var(--error);animation:blink 1.2s infinite}
   @keyframes blink{50%{opacity:.25}}
-  .chip{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--text-secondary);
+  .chip{border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--text-secondary);
         background:var(--bg-input);transition:all .15s}
   .chip:hover{color:var(--text-primary);background:var(--hover-overlay)}
   .chip.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-  .chip .n{font:600 11px var(--font-mono);padding:0 5px;border-radius:999px;background:var(--error);color:#fff}
+  .chip .n{font:600 var(--font-size-xs) var(--font-mono);padding:0 6px;border-radius:999px;
+           border:1px solid var(--border);color:var(--text-muted)}
+  .chip.hot .n{border-color:var(--error);color:var(--error);background:color-mix(in srgb,var(--error) 14%,transparent)}
+  .chip.hot{border-color:color-mix(in srgb,var(--error) 55%,var(--border))}
   .spacer{flex:1}
-  .viewmode{font-size:11.5px;color:var(--text-muted)}
+  .spacer{flex:1}
 
-  .settings-body{display:flex;flex:1;overflow:hidden}
+  /* SelectBox 形态的下拉（共享件形态示意） */
+  .selectbox{position:relative}
+  .selectbox > button{border:1px solid var(--border);background:var(--bg-input);color:var(--text-secondary);
+       border-radius:var(--radius-sm);padding:4px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+  .selectbox > button:hover{background:var(--hover-overlay);color:var(--text-primary)}
+  .selectbox > button .caret{font-size:10px;color:var(--text-muted)}
+  .selectbox .opts{position:absolute;right:0;top:calc(100% + 4px);z-index:50;min-width:150px;width:max-content;
+       background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:4px;
+       box-shadow:0 8px 28px rgba(0,0,0,.5)}
+  .selectbox .opt{padding:5px 12px;border-radius:var(--radius-sm);font-size:12.5px;white-space:nowrap;cursor:pointer}
+  .selectbox .opt:hover{background:var(--hover-overlay)}
+  .selectbox .opt.sel{color:var(--accent)}
+
+  .settings-body{display:flex;flex:1;min-height:0;overflow:hidden}
   .settings-nav{width:210px;flex-shrink:0;overflow-y:auto;border-right:1px solid var(--border);padding:8px 0}
-  .nav-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 14px 6px 18px;
+  .nav-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 14px 6px 16px;
             font-size:var(--font-size-md);color:var(--text-secondary);background:none;border:none;
             border-left:2px solid transparent;text-align:left}
   .nav-item:hover{background:var(--hover-overlay)}
   .nav-item.active{background:var(--hover-overlay);color:var(--text-primary);font-weight:500;border-left-color:var(--accent)}
   .nav-item .nm{display:flex;align-items:center;gap:8px;min-width:0}
-  .nav-mark{width:16px;height:16px;border-radius:4px;background:var(--bg-card);border:1px solid var(--border);
-            display:inline-flex;align-items:center;justify-content:center;font:600 9.5px var(--sans);
-            color:var(--text-secondary);flex:none}
+  /* PluginIcon 形态——真实实现渲染 manifest icon 声明（这里以色块字母示意） */
+  .nav-mark{width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;
+            font:600 9.5px var(--sans);color:#fff;flex:none}
   .nav-count{font-size:var(--font-size-xs);color:var(--text-muted);background:var(--hover-overlay);
              padding:0 6px;border-radius:10px}
-  .nav-note{padding:8px 14px;font-size:10.5px;color:var(--text-muted);line-height:1.5}
 
   .kb-content{flex:1;display:flex;flex-direction:column;min-width:0}
   .kb-scroll{flex:1;overflow:auto;min-height:0}
-  .kb-head,.kb-row{display:grid;grid-template-columns:minmax(240px,1.5fr) 200px 92px 150px 34px;gap:10px;
-                   align-items:center;padding:5px 14px}
+  .kb-head,.kb-row{display:grid;grid-template-columns:minmax(240px,1.5fr) 200px 92px 150px 34px;gap:8px;
+                   align-items:center;padding:6px 16px}
   .kb-head{position:sticky;top:0;z-index:6;background:var(--bg-window);border-bottom:1px solid var(--separator);
            font-size:var(--font-size-sm);color:var(--text-muted);user-select:none}
   .kb-head .hcell{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;border-radius:4px}
   .kb-head .hcell:hover{background:var(--hover-overlay);color:var(--text-primary)}
   .kb-head .hcell.sorted{color:var(--accent)}
-  .kb-head .arrow{font-size:10px}
-  .sec-head{position:sticky;top:27px;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 14px;
+  .kb-head .arrow{font-size:var(--font-size-xs)}
+  .sec-head{position:sticky;top:28px;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 16px;
             font-size:var(--font-size-sm);font-weight:600;color:var(--text-secondary);background:var(--bg-card);
             border-bottom:1px solid var(--separator)}
-  .sec-head .cnt{font:500 11px var(--font-mono);color:var(--text-muted);border:1px solid var(--border);
-                 border-radius:999px;padding:0 7px}
+  .sec-head .cnt{font:500 var(--font-size-xs) var(--font-mono);color:var(--text-muted);border:1px solid var(--border);
+                 border-radius:999px;padding:0 8px}
   .kb-row{border-bottom:1px solid var(--separator);font-size:var(--font-size-md)}
   .kb-row:hover{background:var(--hover-overlay)}
   .kb-row.conflict{background:color-mix(in srgb,var(--error) 8%,transparent)}
   .kb-row.conflict:hover{background:color-mix(in srgb,var(--error) 14%,transparent)}
   .kb-row.orphan{color:var(--text-muted);background:color-mix(in srgb,var(--text-muted) 5%,transparent)}
   .kb-row.editing{background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 2px 0 0 var(--accent)}
-  .cmd-title{color:var(--text-primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .cmd-id{font-family:var(--font-mono);font-size:var(--font-size-xs);color:var(--text-muted)}
-  .owner{font-size:10.5px;padding:0 6px;border-radius:4px;line-height:17px;flex:none;
-         color:var(--text-muted);border:1px solid var(--border)}
-  .badge{font-size:10.5px;padding:0 6px;border-radius:4px;line-height:17px;flex:none}
-  .badge.ctx{color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border))}
+  .cmd-title{color:var(--text-primary);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cmd-id{font-family:var(--font-mono);font-size:var(--font-size-xs);color:var(--text-muted);
+          overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .owner{font-size:var(--font-size-xs);padding:2px 6px;border-radius:4px;flex:none;color:var(--text-muted);
+         border:1px solid var(--border)}
+  .badge{font-size:var(--font-size-xs);line-height:1;padding:2px 6px;border-radius:4px;flex:none}
   .badge.param{color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 55%,var(--border))}
   .badge.internal{color:var(--text-muted);border:1px dashed var(--border)}
   .badge.multi{color:var(--status-connected);border:1px solid color-mix(in srgb,var(--status-connected) 55%,var(--border))}
+  .badge.user{color:var(--status-connected);border:1px solid color-mix(in srgb,var(--status-connected) 55%,var(--border))}
   .keys{display:flex;gap:4px;flex-wrap:wrap}
   kbd{font:600 11.5px var(--font-mono);background:var(--bg-card);border:1px solid var(--border);
-      border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--text-primary);white-space:nowrap}
-  kbd.user-key{border-color:var(--status-connected)}
+      border-bottom-width:2px;border-radius:5px;padding:1px 8px;color:var(--text-primary);white-space:nowrap}
   kbd.none{background:none;border:none;border-bottom:none;color:var(--text-muted);font-weight:400}
   kbd.conflict-key{border-color:var(--error);color:var(--error)}
-  .src{font-size:var(--font-size-sm)}
+  kbd.user-key{border-color:var(--status-connected)}
+  .src{font-size:var(--font-size-sm);color:var(--text-secondary)}
   .src .unbound{color:var(--text-muted)}
-  .src .who{color:var(--text-secondary)}
   .when{font-family:var(--font-mono);font-size:var(--font-size-xs);color:var(--text-muted);
         overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gear{width:26px;height:26px;border:0;border-radius:var(--radius-sm);background:none;color:var(--text-muted);
@@ -153,14 +169,14 @@
   .kb-row:hover .gear{opacity:1}
   .gear:hover{background:var(--hover-overlay);color:var(--text-primary)}
   .gear svg{width:14px;height:14px}
-  .orphan-head{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:var(--font-size-sm);
-               font-weight:600;color:var(--text-muted);background:var(--bg-card);border-bottom:1px solid var(--separator);
-               position:sticky;top:27px;z-index:5}
+  .orphan-head{position:sticky;top:28px;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 16px;
+               font-size:var(--font-size-sm);font-weight:600;color:var(--text-muted);background:var(--bg-card);
+               border-bottom:1px solid var(--separator)}
   .editbox{display:flex;align-items:center;gap:8px}
   .editbox kbd.cap{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-  .edit-hint{font-size:11px;color:var(--text-muted)}
+  .edit-hint{font-size:var(--font-size-xs);color:var(--text-muted)}
   .mini{border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);border-radius:4px;
-        font-size:11px;padding:1px 8px}
+        font-size:var(--font-size-xs);padding:1px 8px}
   .mini:hover{background:var(--hover-overlay);color:var(--text-primary)}
   .mini.ok{border-color:var(--status-connected);color:var(--status-connected)}
 
@@ -187,7 +203,7 @@
          border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 16px;font-size:12.5px;
          box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .18s}
   .toast.show{opacity:1}
-  .statusbar{height:22px;display:flex;align-items:center;gap:14px;padding:0 12px;font-size:11px;
+  .statusbar{height:22px;display:flex;align-items:center;gap:14px;padding:0 12px;font-size:var(--font-size-xs);
              color:var(--text-muted);background:var(--bg-window);border-top:1px solid var(--separator)}
   .statusbar .right{margin-left:auto}
 
@@ -202,10 +218,10 @@
 </head>
 <body>
 
-<h1>设置插件 · 键盘快捷键页 —— 改版可操作布局图（第 4 版 · 一级侧栏＋主区分节）</h1>
-<p class="lead">同 UI 模式、同逻辑，内容各读各的声明：<b>侧栏只放一级（归属身份）</b>；选中身份后，<b>二级分组在主区分节</b>（普通设置同款——左栏一级、主区 prop.group 式分节标题）。分组名全部按 [03-台账 v2](../03-命名与分组归一台账.md) 成品定稿（文件树 4 组 / 插件市场 4 组 / 串口监视器 4 组 / 设置 2 组 / 编辑器 1 组，中英齐）；命令 id 与标题 = 各仓 plugin.json 真值。</p>
-<div class="quote">用户评审（2026-11-29 第 4 轮）：<b>「侧栏为什么直接把二级菜单显示出来？一般情况下不是在主区里才显示的吗？」</b>——修正：二级回主区分节；<b>「台账做鬼台账呢？让你把名字该分类的都分类好，做任务时直接填名字」</b>——03 重做为成品分类账（逐条定稿，无「未声明」占位）；<b>「兼容旧壳坚决不需要……插件抬 minAppVersion，直接本地替换」</b>——全案删除降级路径（零兼容死命令）；「为什么不直接在上一版 html 里改」——三版都是<b>同一文件原地覆盖</b>，未新建文件。逐条记 [05-变更要求台账.md](../05-变更要求台账.md) #4。</div>
-<p class="sys">状态：📋 设计图评审中（第 4 版）· 纯示意，产品代码一个字未动 · 任务编号 = 04-任务清单.md</p>
+<h1>设置插件 · 键盘快捷键页 —— 改版可操作布局图（第 5 版 · 计数诚实＋组件同源）</h1>
+<p class="lead">第 4 版实机打回的三个硬伤全部落图：<b>侧栏计数 ≡ 点击后主区可见行数</b>（废除折叠，「需参数 / 内部」chip 整个删除，需参数/内部只打徽标不藏人）；<b>导航与普通设置同源形态</b>（PluginIcon 色块＋中文显示名，⛔ pluginId 直渲）；<b>壳内属主归并</b>成一个身份。另：冲突 0 = 灰中性态、排序改 SelectBox 下拉、删底部说明文字。</p>
+<div class="quote">用户评审（2026-11-30 第 5 轮）：<b>「我很强调的归一化，你没有做到……归一化必须上机械检查」「侧栏计数 1、点进去 0——不符合正常人逻辑」</b>——D2 改判废除折叠＋T3-3 五判据立项（显示名禁 pluginId 直渲／必渲染 PluginIcon／InlineInput·SelectBox·HintTip 复用／计数≡可见行），已入 04 C′ 波与记忆库。逐条记 [05-变更要求台账.md](../05-变更要求台账.md) #5。</div>
+<p class="sys">状态：📋 返工方案评审中（第 5 版）· 纯示意 · 你拍板后照此发 settings 1.0.61 · 任务编号 = 04 C′ 波</p>
 
 <div class="stage">
   <div class="titlebar">
@@ -241,9 +257,10 @@
             </div>
             <button class="btn" id="recBtn"><span class="dot" style="display:none"></span>录制键</button>
             <button class="chip" id="confChip">冲突 <span class="n" id="confN">1</span></button>
-            <button class="chip" id="advChip">需参数 / 内部</button>
             <div class="spacer"></div>
-            <span class="viewmode" id="vm">点列头排序 · 双击行改绑</span>
+            <div class="selectbox" id="sortBox">
+              <button type="button" id="sortBtn">排序：默认 <span class="caret">▾</span></button>
+            </div>
           </div>
           <div class="settings-body">
             <nav class="settings-nav" id="kbNav"></nav>
@@ -272,7 +289,7 @@
           </div>
           <div class="settings-body">
             <div style="display:flex;flex-direction:column;flex:1;min-height:0">
-              <div style="padding:6px 14px;font-size:11px;color:var(--text-muted)">← 侧栏与快捷键页同 UI 模式同逻辑；内容各读各的声明</div>
+              <div style="padding:6px 14px;font-size:11px;color:var(--text-muted)">← 与快捷键页同 UI 模式同逻辑，内容各读各的声明</div>
               <div class="set-content" id="setContent"></div>
             </div>
           </div>
@@ -283,70 +300,71 @@
   <div class="statusbar">
     <span id="stLeft"></span>
     <span>UTF-8</span>
-    <span class="right">LinkDesk v0.2.64（示意读数）</span>
+    <span class="right">LinkDesk v0.2.68（示意读数）</span>
   </div>
 </div>
 
-<h2>frame-note ①–⑫</h2>
+<h2>frame-note ①–⑬（第 5 版返工点全标注）</h2>
 <div class="notes">
-  <div class="note"><span class="tno">①</span><b>页内双 tab＝现状结构原样</b>（<code>SettingsView.tsx:188-205</code>）；两个 tab 同 UI 模式同逻辑，内容各读各的声明（#4-1）——切 tab 侧栏随域换内容（本图可真点）。</div>
-  <div class="note"><span class="tno">②</span><b>侧栏只放一级（归属身份）</b>——全部 / 壳 / 文件树 / 编辑器 / 串口监视器 / 插件市场 / 设置（声明现值；无命令的仓——主题×5、语言、Python——不进快捷键域侧栏）。</div>
-  <div class="note"><span class="tno">③</span><b>二级分组在主区分节</b>（#4-3 修正）：选中身份后，主区按 category 分节＋节头吸附＋计数——普通设置同款（左栏一级、主区 prop.group 式分节）；「全部」视图保持平铺（有绑定浮顶默认序）。</div>
-  <div class="note"><span class="tno">④</span><b>分组名 = 03 台账 v2 成品定稿</b>：文件树「打开与定位/新建与编辑/路径与比较/文件夹与工作区」· 市场「浏览与打开/市场源/安装与管理/状态与偏好」· 串口「端口与会话/收发与读取/接收区操作/显示开关」· 设置「快捷键/默认打开方式」· 编辑器「编辑器」——中英齐，实施＝各仓补声明（T6），⛔ 消费端硬编码名单（硬约束 10）。</div>
-  <div class="note"><span class="tno">⑤</span><b>命令 id/标题 = plugin.json 真值</b>（editor 已核实 1 条无隐藏）；「键位来源」四态（T1-9）：未绑定 / 壳默认键 / 插件默认键 / 用户改绑；行内灰 chip = 归属（#4-3 语义拆分）。</div>
-  <div class="note"><span class="tno">⑥</span><b>when 域</b>（T1-10/T5-1）：判定已 when-aware（<code>registry.ts:160</code>）——Ctrl+N 双行 when 实值（<code>file-tree.itemIsFile</code>/<code>itemIsDir</code>）＝<span style="color:var(--status-connected)">同键多域</span>合法共存；Ctrl+Shift+P 双行无条件＝<span style="color:var(--error)">真冲突</span>。</div>
-  <div class="note"><span class="tno">⑦</span><b>双击改绑</b>（既有 InlineChordEditor 通道）＋ <b>齿轮四项</b>（既有）＋ <b>录制键</b>（T1-5，试录 Ctrl+Shift+P）＋ 列头排序（T1-3，默认有绑定浮顶）。</div>
-  <div class="note"><span class="tno">⑧</span><b>孤儿段</b>（T1-6）＋ <b>需参数/内部 chip</b>（D2；<code>activation</code> 已由 AI门外契约面补齐·S4 落地——串口视图态 8 条：copy/selectAll/clear/quickSend*/exportLog/togglePause）。</div>
-  <div class="note"><span class="tno">⑨</span><b>一份声明多端消费＝归一化</b>：category/owner/activation 同一批字段，命令面板 / 门外 AI（describe＋EVIEWREQUIRED）/ 设置页 / 快捷键页四个读者——改声明全端生效。</div>
-  <div class="note"><span class="tno">⑩</span><b>零兼容死命令</b>（#4-4，用户原话「再次重复一遍」）：只有 V0 版软件、唯一用户；升级即全网升级——⛔ 降级兼容路径、插件抬 <code>minAppVersion</code> 至最新壳、软件验证＝<b>D 盘本地直替</b>（D:\01link 换最新构建）、⛔ 不发 GitHub release。</div>
-  <div class="note"><span class="tno">⑪</span><b>发版口径</b>（T4）：插件轴与 npm 轴<b>全量发版</b>——终态判据＝市场里点「更新」真装上（V7）。</div>
-  <div class="note"><span class="tno">⑫</span><b>机械检查铺装插件仓</b>（T3-2）：命令契约门禁（category/activation/risk）上 SDK→插件仓 CI，官方各仓真过；死命令：归一化 · AI 友好化 · 无硬编码 · 无死代码 · 高内聚低耦合。</div>
+  <div class="note"><span class="tno">①</span><b>计数诚实（#5-② 核心整改）</b>——侧栏计数 ≡ 点击后主区可见行数（同一次渲染的同一过滤集合）。废除折叠后「点进去数量对不上」在结构上不可能发生；另加组件测试断言（T3-3d）。</div>
+  <div class="note"><span class="tno">②</span><b>「需参数 / 内部」chip 删除（D2 改判）</b>——需参数/userOnly 命令<b>全部进页只打徽标</b>；壳声明的 <code>hiddenInKeybindings</code>（6 条程序性）仍整条排除。</div>
+  <div class="note"><span class="tno">③</span><b>导航＝普通设置同源形态（#5-①）</b>——PluginIcon 形态色块（真实实现渲染 manifest icon 声明）＋<b>中文显示名（宿主解析）</b>＋计数；⛔ pluginId 直渲。归一化组件复用＝机械检查（T3-3 五判据入 SDK 腿铺官方仓）。</div>
+  <div class="note"><span class="tno">④</span><b>壳内属主归并</b>——app＋ai-bridge（＋其他壳内属主）→ 一个身份<b>「内置命令」</b>（称谓候选待你拍板：内置命令 / LinkDesk / 系统）；命令面板分组用的 <code>category</code> 照声明落主区分节。</div>
+  <div class="note"><span class="tno">⑤</span><b>冲突 chip 零态中性化</b>——0 冲突＝灰描边；有冲突才染红。修「冲突 0 还红」（mockup 只画了有态的教训：零态/常态今后必进骨架）。</div>
+  <div class="note"><span class="tno">⑥</span><b>排序 = SelectBox 下拉</b>（共享件形态）——默认 / 命令 / 键位来源 / when 四项；删「默认排序」提示行。底部说明文字同批删除。</div>
+  <div class="note"><span class="tno">⑦</span><b>键位来源四态</b>（保留）：未绑定 / 壳默认键 / 插件默认键 / 用户改绑；命令归属另由行内灰 chip。</div>
+  <div class="note"><span class="tno">⑧</span><b>when 域</b>（保留）：同键全异非空 when＝<span style="color:var(--status-connected)">同键多域</span>绿徽标；含无条件绑定＝<span style="color:var(--error)">真冲突</span>红（registry.ts:160 同款规则＋客户端底线）。</div>
+  <div class="note"><span class="tno">⑨</span><b>双击/行获焦 Enter 改绑</b>（既有 InlineChordEditor 通道）＋ <b>齿轮四项</b>（共享 ContextMenu）＋ <b>录制键</b>（试录 Ctrl+Shift+P）。</div>
+  <div class="note"><span class="tno">⑩</span><b>孤儿段</b>（保留）：灰显＋确认框清除。</div>
+  <div class="note"><span class="tno">⑪</span><b>一份声明多端消费</b>：category/owner/activation/hiddenInKeybindings 同一批字段——命令面板 / 门外 AI（describe＋EVIEWREQUIRED）/ 设置页 / 快捷键页四读者。</div>
+  <div class="note"><span class="tno">⑫</span><b>零兼容</b>：插件抬 minAppVersion（已 0.2.68）；软件验证＝D 盘本地直替；⛔ 不发 GitHub release。</div>
+  <div class="note"><span class="tno">⑬</span><b>你实机看到的其他身份说明</b>：ai-bridge＝壳内 AI 桥属主（本版归并进「内置命令」）；my-cool-plugin＝脚手架示例插件（你机上装着，照声明如实显示，⛔ 不特判）。PDF 阅读器等真插件照声明进栏。</div>
 </div>
 
-<footer>第 4 版保真度：分组名＝03 台账 v2 成品定稿；命令 id/标题＝plugin.json 真值；when 实值＝file-tree 声明；串口 entry/view＝S4 收尾读数。色彩全走 LinkDesk token（本页值为暗色示意）；皮肤归主题系统。设置页打开形态两栖（tab / 悬浮面板），共用本页内容。</footer>
+<footer>第 5 版保真度：分组名＝03 台账 v2；命令 id/标题＝plugin.json 真值；when 实值＝file-tree 声明；串口 entry/view＝S4 读数。色彩全走 LinkDesk token（本页值为暗色示意）；皮肤归主题系统。设置页打开形态两栖（tab / 悬浮面板），共用本页内容；窄面板 @container 形态在实现层覆盖（审计 P1）。</footer>
 
 <div class="ctxmenu" id="menu" style="display:none"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
-/* ── 侧栏（一级）：kb 域=归属身份；set 域=配置组（同 UI 模式同逻辑，内容各读各声明） ── */
-const KB_IDS = [
- {o:"壳",mark:"LD"},
- {o:"文件树",mark:"树"},
- {o:"编辑器",mark:"编"},
- {o:"串口监视器",mark:"串"},
- {o:"插件市场",mark:"市"},
- {o:"设置",mark:"设"},
+/* ── 身份（PluginIcon 形态：色块＋中文名＝宿主解析示意；壳内属主归并④） ── */
+const IDS = [
+ {o:"内置命令",mark:"内",color:"#5b8def"},
+ {o:"文件树",mark:"树",color:"#3aa76d"},
+ {o:"编辑器",mark:"编",color:"#d9925b"},
+ {o:"串口监视器",mark:"串",color:"#e5534b"},
+ {o:"插件市场",mark:"市",color:"#8a6ff0"},
+ {o:"设置",mark:"设",color:"#6b9fe8"},
+ {o:"PDF 阅读器",mark:"P",color:"#c97862"},
 ];
-const SET_NAV = ["通用","外观","AI","默认打开方式","编辑器","文件树","插件市场"];
-/* ── 二级分组定稿（03 台账 v2 §〇） ── */
 const CATS = {
+ "内置命令":["首选项","视图","标签页","帮助","文件"],
  "文件树":["打开与定位","新建与编辑","路径与比较","文件夹与工作区"],
  "编辑器":["编辑器"],
  "串口监视器":["端口与会话","收发与读取","接收区操作","显示开关"],
  "插件市场":["浏览与打开","市场源","安装与管理","状态与偏好"],
  "设置":["快捷键","默认打开方式"],
- "壳":["首选项","视图","标签页","帮助","文件"],
+ "PDF 阅读器":["阅读"],
 };
-/* ── 命令行（id/标题=plugin.json 真值；分组=03 台账 v2；file-tree when=声明实值） ── */
 const ROWS = [
- {id:"workbench.action.commandPalette",t:"命令面板",o:"壳",c:"视图",keys:[{k:"Ctrl+Shift+P",s:"builtin"}]},
+ {id:"workbench.action.commandPalette",t:"命令面板",o:"内置命令",c:"视图",keys:[{k:"Ctrl+Shift+P",s:"builtin"}]},
  {id:"marketplace.openStore",t:"打开插件市场",o:"插件市场",c:"浏览与打开",keys:[{k:"Ctrl+Shift+P",s:"plugin"}]},
- {id:"workbench.action.toggleSidebar",t:"切换主侧栏",o:"壳",c:"视图",keys:[{k:"Ctrl+B",s:"user"}]},
- {id:"workbench.action.splitEditor",t:"分屏",o:"壳",c:"视图",keys:[{k:"Ctrl+\\",s:"builtin"}]},
- {id:"workbench.action.closeTab",t:"关闭标签页",o:"壳",c:"标签页",keys:[{k:"Ctrl+W",s:"builtin"}]},
- {id:"workbench.action.openSettings",t:"打开设置",o:"壳",c:"首选项",keys:[{k:"Ctrl+,",s:"builtin"}]},
- {id:"plugins.installFromCatalog",t:"从市场目录安装插件",o:"壳",c:"首选项",keys:[],params:true},
- {id:"plugins.retryInstall",t:"重试安装插件",o:"壳",c:"首选项",keys:[],params:true},
- {id:"aiPolicy.setMode",t:"切换 AI 权限档位",o:"壳",c:"首选项",keys:[],internal:true,note:"userOnly"},
- {id:"notify.ack",t:"确认通知",o:"壳",c:"视图",keys:[],internal:true},
- {id:"workbench.action.files.openFile",t:"打开文件",o:"壳",c:"文件",keys:[{k:"Ctrl+O",s:"builtin"}]},
- {id:"workbench.action.files.save",t:"保存文件",o:"壳",c:"文件",keys:[{k:"Ctrl+S",s:"builtin"}]},
- {id:"update.checkForUpdates",t:"检查更新",o:"壳",c:"帮助",keys:[]},
- {id:"update.openUpdateFlow",t:"处理更新",o:"壳",c:"帮助",keys:[]},
- {id:"app.openAiManual",t:"打开 AI 操作手册",o:"壳",c:"帮助",keys:[]},
- {id:"app.aboutCopy",t:"复制版本信息",o:"壳",c:"帮助",keys:[]},
+ {id:"workbench.action.toggleSidebar",t:"切换主侧栏",o:"内置命令",c:"视图",keys:[{k:"Ctrl+B",s:"user"}]},
+ {id:"workbench.action.splitEditor",t:"分屏",o:"内置命令",c:"视图",keys:[{k:"Ctrl+\\",s:"builtin"}]},
+ {id:"workbench.action.closeTab",t:"关闭标签页",o:"内置命令",c:"标签页",keys:[{k:"Ctrl+W",s:"builtin"}]},
+ {id:"workbench.action.openSettings",t:"打开设置",o:"内置命令",c:"首选项",keys:[{k:"Ctrl+,",s:"builtin"}]},
+ {id:"plugins.installFromCatalog",t:"从市场目录安装插件",o:"内置命令",c:"首选项",keys:[],params:true},
+ {id:"plugins.retryInstall",t:"重试安装插件",o:"内置命令",c:"首选项",keys:[],params:true},
+ {id:"aiPolicy.setMode",t:"切换 AI 权限档位",o:"内置命令",c:"首选项",keys:[],internal:true,note:"userOnly"},
+ {id:"aiPolicy.resetToDefault",t:"恢复默认权限",o:"内置命令",c:"首选项",keys:[],internal:true},
+ {id:"notify.ack",t:"确认通知",o:"内置命令",c:"视图",keys:[],internal:true},
+ {id:"workbench.action.files.openFile",t:"打开文件",o:"内置命令",c:"文件",keys:[{k:"Ctrl+O",s:"builtin"}]},
+ {id:"workbench.action.files.save",t:"保存文件",o:"内置命令",c:"文件",keys:[{k:"Ctrl+S",s:"builtin"}]},
+ {id:"update.checkForUpdates",t:"检查更新",o:"内置命令",c:"帮助",keys:[]},
+ {id:"update.openUpdateFlow",t:"处理更新",o:"内置命令",c:"帮助",keys:[]},
+ {id:"app.openAiManual",t:"打开 AI 操作手册",o:"内置命令",c:"帮助",keys:[]},
+ {id:"app.aboutCopy",t:"复制版本信息",o:"内置命令",c:"帮助",keys:[]},
  {id:"file-tree.openFocused",t:"打开聚焦项",o:"文件树",c:"打开与定位",keys:[{k:"Ctrl+N",s:"plugin",when:"file-tree.itemIsFile"}]},
  {id:"file-tree.openWith",t:"打开方式…",o:"文件树",c:"打开与定位",keys:[]},
  {id:"file-tree.findInFolder",t:"在文件夹中查找…",o:"文件树",c:"打开与定位",keys:[]},
@@ -374,20 +392,22 @@ const ROWS = [
  {id:"settings.keybinding.copyId",t:"复制命令 ID",o:"设置",c:"快捷键",keys:[]},
  {id:"settings.keybinding.clear",t:"清空快捷键",o:"设置",c:"快捷键",keys:[]},
  {id:"settings.fileAssociations.copyPluginId",t:"复制插件 ID",o:"设置",c:"默认打开方式",keys:[]},
+ {id:"pdf-reader.open",t:"打开 PDF",o:"PDF 阅读器",c:"阅读",keys:[]},
+ {id:"pdf-reader.print",t:"打印",o:"PDF 阅读器",c:"阅读",keys:[]},
 ];
 const ORPHANS = [
  {id:"legacy-export.exportReport",keys:[{k:"Ctrl+Shift+E",s:"user"}]},
  {id:"old-theme.preview",keys:[{k:"Ctrl+Alt+T",s:"user"}]},
 ];
 const SRC_LABEL = {user:"用户改绑",plugin:"插件默认键",builtin:"壳默认键"};
+const SORTS = [["default","排序：默认"],["title","排序：命令"],["key","排序：快捷键"],["src","排序：键位来源"],["when","排序：when"]];
 
 /* ── 状态 ── */
 const S = {page:"kb", q:"", rec:false, chord:"", col:null, dir:1,
-           owner:"全部", confOnly:false, adv:false, edit:null, buf:"", setSel:"通用"};
+           owner:"全部", confOnly:false, edit:null, buf:"", setSel:"通用", sortOpen:false};
 const DEFAULTS = new Map(); ROWS.forEach(r=>DEFAULTS.set(r.id, JSON.parse(JSON.stringify(r.keys))));
 const $ = s=>document.querySelector(s);
 
-/* when-aware 冲突判定（registry.ts:160 同款）：同键全不同 when＝合法共存；含无条件＝真冲突 */
 function KG(){
   const m = new Map();
   const push = kb=>{ kb.when = kb.when||""; if(!m.has(kb.k)) m.set(kb.k,[]); m.get(kb.k).push(kb); };
@@ -403,8 +423,6 @@ function KG(){
 }
 
 function pass(r, q, kg){
-  if(r.internal && !S.adv) return false;
-  if(r.params && !S.adv) return false;
   if(S.confOnly && !r.keys.some(kb=>kg.conflict.has(kb.k))) return false;
   if(S.owner!=="全部" && r.o!==S.owner) return false;
   if(!q) return true;
@@ -428,37 +446,24 @@ function visible(kg){
   return list;
 }
 
-/* ── 侧栏（一级） ── */
+/* ── 侧栏（计数 ≡ 点击后主区可见行数①） ── */
 function renderNav(){
+  const kg = KG();
+  const q = S.chord ? S.chord.toLowerCase() : S.q.trim().toLowerCase();
   const nav = $("#kbNav"); nav.innerHTML = "";
-  const mk = (label, cnt, sel, mark)=>{
+  const mk = (label, cnt, sel, mark, color)=>{
     const b = document.createElement("button");
-    const active = S.page==="kb" ? S.owner===sel : S.setSel===sel;
-    b.className = "nav-item"+(active?" active":"");
-    b.innerHTML = `<span class="nm">${mark?`<span class="nav-mark">${mark}</span>`:""}${label}</span>
-                   <span class="nav-count">${cnt==null?"":cnt}</span>`;
-    b.onclick = ()=>{
-      if(S.page==="kb"){ S.owner=sel; renderNav(); renderRows(); }
-      else { S.setSel=sel; renderNav(); renderSetContent(); }
-    };
+    b.className = "nav-item"+(S.owner===sel?" active":"");
+    b.innerHTML = `<span class="nm">${mark?`<span class="nav-mark" style="background:${color}">${mark}</span>`:""}${label}</span>
+                   <span class="nav-count">${cnt}</span>`;
+    b.onclick = ()=>{ S.owner=sel; renderNav(); renderRows(); };
     nav.appendChild(b);
   };
-  if(S.page==="kb"){
-    mk("全部","", "全部", null);
-    for(const it of KB_IDS){
-      const n = ROWS.filter(r=>r.o===it.o).length;
-      mk(it.o, n, it.o, it.mark);
-    }
-    const note = document.createElement("div");
-    note.className = "nav-note";
-    note.textContent = "一级＝归属身份；选中后二级分组在主区分节（普通设置同款）。无命令的仓不进本栏。";
-    nav.appendChild(note);
-  } else {
-    for(const g of SET_NAV) mk(g, "", g, null);
-    const note = document.createElement("div");
-    note.className = "nav-note";
-    note.textContent = "设置域组名＝配置声明（示意读数，真源=配置注册表）；与快捷键页同 UI 模式同逻辑。";
-    nav.appendChild(note);
+  mk("全部", ROWS.filter(r=>pass(r,q,kg)).length, "全部", null, null);
+  for(const it of IDS){
+    const n = ROWS.filter(r=>r.o===it.o&&pass(r,q,kg)).length;
+    if(n===0) continue; /* 计数诚实：无可见行（含搜索过滤后）不进栏 */
+    mk(it.o, n, it.o, it.mark, it.color);
   }
 }
 
@@ -468,19 +473,16 @@ function renderRows(){
   const box = $("#rows"); box.innerHTML = "";
   const confN = ROWS.filter(r=>r.keys.some(kb=>kg.conflict.has(kb.k))).length;
   const boundN = ROWS.reduce((n,r)=>n+r.keys.length,0);
-  $("#confN").textContent = kg.conflict.size;
-  $("#stLeft").textContent = `命令样本 ${ROWS.length} · 绑定 ${boundN} · 冲突 ${kg.conflict.size} · 显示 ${list.length} 行（示意样本，全量见 03 台账）`;
-  $("#vm").textContent = S.col
-    ? `平铺排序：${{title:"命令",key:"快捷键",src:"键位来源",when:"when"}[S.col]} ${S.dir>0?"↑":"↓"} · 再点同列反向`
-    : (S.owner==="全部" ? "全部视图平铺 · 选左侧身份看二级分节" : "二级分节视图 · 点列头改排");
+  const cn = $("#confN");
+  cn.textContent = kg.conflict.size;
+  $("#confChip").classList.toggle("hot", kg.conflict.size>0);
   $("#confChip").classList.toggle("on", S.confOnly);
-  $("#advChip").classList.toggle("on", S.adv);
+  $("#stLeft").textContent = `命令样本 ${ROWS.length} · 绑定 ${boundN} · 冲突 ${kg.conflict.size} · 显示 ${list.length} 行（示意样本，全量见 03 台账）`;
   $("#recBtn").classList.toggle("recording", S.rec);
   $("#recBtn").querySelector(".dot").style.display = S.rec?"":"none";
 
   const frag = document.createDocumentFragment();
   if(S.owner!=="全部" && !S.col){
-    /* 二级在主区分节（普通设置同款） */
     for(const cat of CATS[S.owner]||[]){
       const sub = list.filter(r=>r.c===cat);
       if(!sub.length) continue;
@@ -511,14 +513,14 @@ function renderRows(){
   box.appendChild(frag);
   if(!list.length){
     const e = document.createElement("div");
-    e.style.cssText="padding:30px;text-align:center;color:var(--text-muted);font-size:13px";
+    e.style.cssText="padding:30px;text-align:center;color:var(--text-muted);font-size:var(--font-size-md)";
     e.textContent = "无匹配快捷键"; box.appendChild(e);
   }
 }
 
 function badges(r,kg){
   let h = "";
-  if(r.act) h += `<span class="badge ctx">视图态</span>`;
+  if(r.act) h += `<span class="badge param" style="color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))">视图态</span>`;
   if(r.params) h += `<span class="badge param">需参数</span>`;
   if(r.internal) h += `<span class="badge internal">内部${r.note?"·"+r.note:""}</span>`;
   if(r.keys.some(kb=>kg.multi.has(kb.k))) h += `<span class="badge multi">同键多域</span>`;
@@ -560,7 +562,7 @@ function orphanEl(o){
   return d;
 }
 
-/* ── 设置 tab 内容（rail 驱动，示意行） ── */
+/* ── 设置 tab（同 UI 模式，内容各读各声明） ── */
 function renderSetContent(){
   const c = $("#setContent"); c.innerHTML = "";
   const h = document.createElement("div"); h.className="set-group-head";
@@ -573,13 +575,8 @@ function renderSetContent(){
       <div class="ctl">${kind==="sel"?`<span class="sel">${v}</span>`:`<span class="toggle ${v?"on":""}"><i></i></span>`}</div>`;
     c.appendChild(d);
   });
-  const note = document.createElement("div");
-  note.style.cssText="padding:10px 20px;font-size:11.5px;color:var(--text-muted)";
-  note.textContent = "示意行——真值 = 该组配置声明（与本导航同一份声明源）";
-  c.appendChild(note);
 }
 
-/* ── 页内双 tab（侧栏随域换内容，同 UI 模式） ── */
 function switchPage(p){
   S.page = p;
   $("#tabSet").classList.toggle("active", p==="set");
@@ -587,8 +584,7 @@ function switchPage(p){
   $("#pageSet").style.display = p==="set" ? "flex" : "none";
   $("#pageKb").style.display = p==="kb" ? "flex" : "none";
   S.owner="全部";
-  renderNav();
-  if(p==="kb") renderRows(); else renderSetContent();
+  if(p==="kb"){ renderNav(); renderRows(); } else { renderSetContent(); }
 }
 $("#tabSet").onclick = ()=>switchPage("set");
 $("#tabKb").onclick = ()=>switchPage("kb");
@@ -635,7 +631,7 @@ document.addEventListener("keydown", e=>{
     if(e.key==="Escape"){ S.rec=false; S.chord=""; $("#q").value=S.q; }
     else if(!MODS.includes(e.key)){ S.chord = chordOf(e); S.rec=false; toast(`按过滤：${S.chord}`); }
     else return;
-    renderRows(); return;
+    renderNav(); renderRows(); return;
   }
   if(S.edit){
     e.preventDefault();
@@ -664,16 +660,40 @@ let toastT;
 function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show");
   clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2200); }
 
-$("#q").addEventListener("input", e=>{ S.q=e.target.value; S.chord=""; renderRows(); });
+$("#q").addEventListener("input", e=>{ S.q=e.target.value; S.chord=""; renderNav(); renderRows(); });
 $("#recBtn").addEventListener("click", ()=>{ S.rec=!S.rec; if(S.rec) S.chord=""; renderRows();
   if(S.rec) toast("录制中——按下任意组合键（Esc 退出）"); });
-$("#confChip").addEventListener("click", ()=>{ S.confOnly=!S.confOnly; renderRows(); });
-$("#advChip").addEventListener("click", ()=>{ S.adv=!S.adv; renderRows(); });
+$("#confChip").addEventListener("click", ()=>{ S.confOnly=!S.confOnly; renderNav(); renderRows(); });
 document.querySelectorAll("#head .hcell").forEach(h=>h.addEventListener("click", ()=>{
   const c = h.dataset.col;
   if(S.col===c) S.dir*=-1; else { S.col=c; S.dir=1; }
   renderRows();
 }));
+
+/* 排序下拉（SelectBox 形态） */
+const sortBtn = $("#sortBtn");
+function renderSortLabel(){ sortBtn.innerHTML = (SORTS.find(s=>s[0]===(S.col||"default"))||SORTS[0])[1] + ' <span class="caret">▾</span>'; }
+sortBtn.onclick = e=>{
+  e.stopPropagation();
+  const box = e.currentTarget.parentElement;
+  const ex = box.querySelector(".opts");
+  if(ex){ ex.remove(); return; }
+  const menu = document.createElement("div"); menu.className="opts";
+  for(const [v,label] of SORTS){
+    const o = document.createElement("div");
+    o.className = "opt"+((S.col||"default")===v?" sel":"");
+    o.textContent = label;
+    o.onclick = ()=>{
+      box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+      o.classList.add("sel");
+      if(v==="default"){ S.col=null; S.dir=1; } else { S.col=v; S.dir=1; }
+      renderSortLabel(); renderRows();
+    };
+    menu.appendChild(o);
+  }
+  box.appendChild(menu);
+};
+document.addEventListener("click", e=>{ if(!e.target.closest("#sortBox")){ const o=document.querySelector("#sortBox .opts"); if(o) o.remove(); } });
 
 renderNav(); renderRows();
 </script>
