@@ -21,6 +21,10 @@ const HOST_GROUP_ICONS = [
   { id: "app.group-theme", file: "assets/icons/config-groups/theme.svg", description: "Settings nav 'Theme' group icon (ink silhouette)" },
   { id: "app.group-ai", file: "assets/icons/config-groups/ai.svg", description: "Settings nav 'AI access' group icon (ink silhouette)" },
   { id: "app.group-openwith", file: "assets/icons/config-groups/openwith.svg", description: "Settings nav 'Open with' group icon (ink silhouette)" },
+  // 2026-11-30（快捷键页改版 · 台账 #9）：**软件品牌标 = 壳声明的共享图标**——
+  // `app.brand` 指向唯一真源 `assets/logo.svg`（与 titleBar.logoUrl / 关于页同一句 getAssetPath，硬约束 12）。
+  // 消费方：任何要显示「壳/内置命令」身份图标的地方（快捷键页导航等）按名引用——换 logo 只改这一个资产文件。
+  { id: "app.brand", file: "assets/logo.svg", description: "LinkDesk brand logo — single source for the shell identity icon" },
 ] as const;
 
 export function registerHostGroupIcons(): void {
