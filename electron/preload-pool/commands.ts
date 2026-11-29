@@ -222,7 +222,7 @@ export function buildCommands(events: EventSystemApi) {
      * 不传 meta 的旧调用向后兼容（纯池内命令，壳侧不可见）。
      */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 命令 handler 入参类型由插件调用方决定，对标 VS Code registerCommand 的 (...args: any[]) => any
-    registerCommand: (id: string, handler: (...args: any[]) => any, meta?: { title?: string; category?: string; when?: string; pluginId?: string; description?: string; params?: { name: string; type: "string" | "number" | "boolean" | "object"; required?: boolean; description?: string }[]; async?: boolean }) => {
+    registerCommand: (id: string, handler: (...args: any[]) => any, meta?: { title?: string; category?: string; when?: string; pluginId?: string; description?: string; params?: { name: string; type: "string" | "number" | "boolean" | "object"; required?: boolean; description?: string }[]; async?: boolean; hiddenInKeybindings?: boolean }) => {
       // 竞态兜底：声明面集合为空时，注册这条请求顺手再取一次（⛔ 上锁一次定终身）
       ensureDeclaredCommands();
       // S4：读激活上下文栈顶定 activation/scope——entry 顶层注册 = plugin 作用域；视图挂载期间 = view:<id>

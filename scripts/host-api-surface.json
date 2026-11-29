@@ -849,6 +849,7 @@
     "contributes.commands[].category": [],
     "contributes.commands[].description": [],
     "contributes.commands[].example": [],
+    "contributes.commands[].hiddenInKeybindings": [],
     "contributes.commands[].id": [],
     "contributes.commands[].params": [],
     "contributes.commands[].params[].description": [],

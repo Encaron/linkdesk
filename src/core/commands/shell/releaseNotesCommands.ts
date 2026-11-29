@@ -99,6 +99,7 @@ export function registerReleaseNotesCommands(): void {
     description: "把发行说明正文切换到指定版本",
     params: [{ name: "version", type: "string", required: true, description: "版本号（不带 v 前缀，如 0.2.21）" }],
     when: "false",
+    hiddenInKeybindings: true,
     handler: async (...args: unknown[]) => {
       const version = args[0];
       // 🔴 类型守卫不是防御性编程的摆设：这条命令**跨进程**到达（池 → 主进程 → 壳），
@@ -116,6 +117,7 @@ export function registerReleaseNotesCommands(): void {
     title: "Release Notes: Retry",
     description: "重新加载当前所选版本的发行说明",
     when: "false",
+    hiddenInKeybindings: true,
     handler: async () => {
       const { retryReleaseNotes } = await import("../../../hooks/useReleaseNotes");
       retryReleaseNotes();
@@ -128,6 +130,7 @@ export function registerReleaseNotesCommands(): void {
     title: "Release Notes: Refresh",
     description: "绕过 24 小时缓存重新拉取发行说明列表（保持当前所选版本）",
     when: "false",
+    hiddenInKeybindings: true,
     handler: async () => {
       const { refreshReleaseNotes } = await import("../../../hooks/useReleaseNotes");
       refreshReleaseNotes();
@@ -140,6 +143,7 @@ export function registerReleaseNotesCommands(): void {
     title: "Release Notes: Dismiss Banner",
     description: "收掉发行说明横幅（只关横幅，不记已读版本）",
     when: "false",
+    hiddenInKeybindings: true,
     handler: async () => {
       const { dismissReleaseNotesBanner } = await import("../../../hooks/useReleaseNotes");
       dismissReleaseNotesBanner();

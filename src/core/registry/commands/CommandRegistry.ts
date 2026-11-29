@@ -69,6 +69,13 @@ export interface Command {
    */
   async?: boolean;
   /**
+   * `true` = 不进键盘快捷键页（纯程序性命令 / UI 内部动作——绑键无意义或无独立语义）。
+   * 🔴 判据是**元数据**，不是 id 名单（名单会漏：改名即绕过；照 `userOnly` 先例）。
+   * 缺省 = false（进页）。声明面 = manifest `contributes.commands[].hiddenInKeybindings`；
+   * 运行期 = 池注册 meta 同名透传。快捷键设置页消费（getCommands 出契约）。
+   */
+  hiddenInKeybindings?: boolean;
+  /**
    * 占位标记——loader.ts 按 plugin.json contributes.commands 注册的元数据命令。
    * handler 只是诊断 warn；真实 handler 由插件视图在池内 mount 时注册到池侧注册表
    * （preload-pool 的 _poolCommands）。执行时走壳→池转发（executeInPool），不调本 handler。
@@ -276,6 +283,7 @@ interface PluginCommandMeta {
   async?: boolean;
   returns?: LinkDeskCommandReturnField[];
   example?: Record<string, unknown>;
+  hiddenInKeybindings?: boolean;
 }
 
 /** meta → 命令条目骨架（handler/placeholder 由各调用方决定）——唯一实现，⛔ 两处各拼一份 */
@@ -294,6 +302,7 @@ function commandBaseFromMeta(
     async: meta.async,
     returns: meta.returns,
     example: meta.example,
+    hiddenInKeybindings: meta.hiddenInKeybindings,
   };
 }
 
@@ -357,6 +366,8 @@ export function registerPoolCommandMetadata(
     // S3b/T12：returns/example 同走「有值才覆盖」
     if (meta.returns !== undefined) existing.returns = meta.returns;
     if (meta.example !== undefined) existing.example = meta.example;
+    // 快捷键页隐藏声明（有值才覆盖）——照 description/params 同款「声明面不被运行期误抹」口径
+    if (meta.hiddenInKeybindings !== undefined) existing.hiddenInKeybindings = meta.hiddenInKeybindings;
     return owner;
   }
   // 命令 ID 约定 "pluginId.commandName"——**声明面查不到时才**退回前缀推定（preload-pool unregister 同约定）

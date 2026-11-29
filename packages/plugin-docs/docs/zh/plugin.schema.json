@@ -519,6 +519,10 @@
                 "type": "boolean",
                 "description": "Declarative async hint: true = a long-running command whose exec returns { pending:true, opId } and is queried via opStatus. Purely additive — omit = unchanged. The runtime registration meta (registerCommand meta async) overrides this declaration, same as activation."
               },
+              "hiddenInKeybindings": {
+                "type": "boolean",
+                "description": "true = excluded from the Keyboard Shortcuts settings page (purely programmatic commands / UI-internal actions — binding a key is meaningless). Judge by metadata, not an id list (same as userOnly). Omit = shown (additive — existing plugins keep current behaviour)."
+              },
               "returns": {
                 "type": "array",
                 "description": "Return-shape field table (first-level keys, optionally one nested level) — NOT a full JSON Schema. Lets the AI compose assertions without trial and error; doctor --blind samples real receipts to catch drift.",

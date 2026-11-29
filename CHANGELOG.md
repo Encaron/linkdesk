@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.68（2026-11-30）
+
+### feat
+
+- 🎛️ **命令契约面增补（快捷键页改版·A 棒）**：`LinkDeskCommand` 增 `pluginId`（命令归属，getCommands DTO 早已携带、契约类型补写一致）与 `hiddenInKeybindings`（`true`＝不进键盘快捷键页——判据是元数据照 `userOnly` 先例，⛔ 不做 id 名单）；manifest `contributes.commands[].hiddenInKeybindings` 声明面（schema 四份拷贝同步：live/SDK/作者文档/zh），注册表条目、池注册 meta、loader 占位注册全链透传。
+- 🙈 **6 条程序性／UI 内部命令标 `hiddenInKeybindings`**：`quickpick.show`、`app.aboutCopy`、`update.releaseNotesSelect/Retry/Refresh/DismissBanner`（均 `when:"false"` 程序性——绑键无意义）。
+- 🏷️ `plugins.listCatalog / installFromCatalog / addSource` 补 `category: "插件"`（命令面板分组缺口清零）。
+- 📏 新增只报不拦 audit：`npm run audit:keybinding-surface`（快捷键页消费面盘点——壳缺 category／hidden 清单／官方插件容器缺口对账，容器不在场明示降级；`--self-test` 负控真跑）。
+
 ## v0.2.67（2026-11-25）
 
 ### feat

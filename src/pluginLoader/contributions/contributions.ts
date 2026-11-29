@@ -132,7 +132,7 @@ export async function parseContributions(pluginId: string, c: Record<string, unk
   // 导致 terminal 组件注册的真实 handler 被 placeholder 覆盖。
   if (c.commands) {
     // M1 AI#7：声明面同样可写 description/params（与运行时 registerCommand meta 同字段、同语义）
-    const cmds = contribArray<{ id: string; title: string; category?: string; when?: string; description?: string; risk?: string; activation?: string; async?: boolean; returns?: Array<{ name: string; type: string; optional?: boolean; description?: string }>; example?: unknown; params?: { name: string; type: "string" | "number" | "boolean" | "object"; required?: boolean; description?: string }[] }>(pluginId, "commands", c.commands);
+    const cmds = contribArray<{ id: string; title: string; category?: string; when?: string; description?: string; risk?: string; activation?: string; async?: boolean; returns?: Array<{ name: string; type: string; optional?: boolean; description?: string }>; example?: unknown; params?: { name: string; type: "string" | "number" | "boolean" | "object"; required?: boolean; description?: string }[]; hiddenInKeybindings?: boolean }>(pluginId, "commands", c.commands);
     for (const cmd of cmds) {
       // 🔴 T3（2026-11-25 开闸）：risk/activation 必填——缺任一或值非法 ⇒ **该命令不注册**。
       // 为什么是拒绝而不是兜底：兜底 R2 在默认 auto 档不弹确认（不是安全兜底），activation 缺省又让
@@ -158,6 +158,8 @@ export async function parseContributions(pluginId: string, c: Record<string, unk
         activation: declaredActivation,
         // S6：异步声明（manifest 直传布尔，非布尔值按未声明）
         async: cmd.async === true ? true : undefined,
+        // 快捷键页隐藏声明（manifest 直传布尔，非布尔值按未声明）——快捷键设置页消费
+        hiddenInKeybindings: cmd.hiddenInKeybindings === true ? true : undefined,
         // S3b/T12：返回形状表与请求示例（声明面原样，describe 透出）
         returns: normalizeDeclaredReturns(pluginId, cmd),
         example: cmd.example,

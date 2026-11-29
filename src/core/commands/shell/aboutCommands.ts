@@ -90,6 +90,7 @@ export function registerAboutCommands(): void {
     title: "About: Copy",
     description: "把关于页的全部字段以 key: value 多行文本复制到剪贴板",
     when: "false",
+    hiddenInKeybindings: true,
     handler: async () => {
       const { getAboutCopyText } = await import("../../../hooks/useAbout");
       // 拿不到数就当无事发生（**不往剪贴板写空串**——那会把用户原有的剪贴板内容冲掉）

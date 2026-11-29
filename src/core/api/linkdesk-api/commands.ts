@@ -50,6 +50,8 @@ export interface CommandsAPI {
         /** S6/T11: declare this command as async — exec answers `{pending:true, opId}` and the result is read via `opStatus`.
          *  Same semantics as `LinkDeskCommand.async`; describe surfaces it. Additive. */
         async?: boolean;
+        /** `true` = 不进键盘快捷键页（纯程序性 / UI 内部动作——绑键无意义）。判据是元数据照 `userOnly` 先例；缺省 false。Additive. */
+        hiddenInKeybindings?: boolean;
       },
     ): void;
     /** Unregister a plugin's pool-resident commands (convention: command ID format "pluginId.commandName") — called on view unmount */

@@ -149,6 +149,18 @@ export interface LinkDeskCommand {
     returns?: LinkDeskCommandReturnField[];
     /** S3b/T12: request-body example (manifest `contributes.commands[].example`) — request side only. Additive. */
     example?: Record<string, unknown>;
+    /**
+     * 命令归属（三档判定 ①声明面→②自报→③名字推定）——getCommands DTO 早已携带
+     * （AI 桥据此分流壳/插件命令面），本类型补写使契约面与运行时一致。壳命令归属 = `APP_PLUGIN_ID`("app")。
+     * Additive — 纯增补，既有消费方不受影响。
+     */
+    pluginId?: string;
+    /**
+     * `true` = 不进键盘快捷键页（纯程序性命令 / UI 内部动作——绑键无意义或无独立语义）。
+     * 🔴 判据是**元数据**（照 `userOnly` 先例），不是 id 名单——名单会漏：改名即绕过。
+     * 缺省 = false（进页）。Additive — 既有插件不声明即行为不变。
+     */
+    hiddenInKeybindings?: boolean;
 }
 /** Recipe contribution domains—shared by theme metadata domains (mix-and-match source filtering) and the theme:changed payload (domain-level fine-grained refresh) (06 §2/§6.2).
  *  Five domains: colors (colorways always contribute) + the four appearance style domains (radius/glass/font/background).
@@ -286,6 +298,8 @@ export interface CommandsAPI {
             /** S6/T11: declare this command as async — exec answers `{pending:true, opId}` and the result is read via `opStatus`.
              *  Same semantics as `LinkDeskCommand.async`; describe surfaces it. Additive. */
             async?: boolean;
+            /** `true` = 不进键盘快捷键页（纯程序性 / UI 内部动作——绑键无意义）。判据是元数据照 `userOnly` 先例；缺省 false。Additive. */
+            hiddenInKeybindings?: boolean;
         }): void;
         /** Unregister a plugin's pool-resident commands (convention: command ID format "pluginId.commandName") — called on view unmount */
         unregisterCommands(pluginId: string): void;

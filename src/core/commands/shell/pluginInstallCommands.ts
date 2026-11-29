@@ -124,6 +124,7 @@ export function registerPluginInstallCommands(): void {
     id: "plugins.listCatalog",
     title: t("列出市场目录"),
     description: t("只读：拉取一个市场目录源并列出插件（可按关键词过滤）。不安装、不改任何状态。"),
+    category: "插件",
     params: [
       { name: "catalogUrl", type: "string", required: true, description: t("目录源地址（marketplace.json 的 HTTPS 直链）") },
       { name: "query", type: "string", required: false, description: t("按 id / 名称 / 描述过滤") },
@@ -142,6 +143,7 @@ export function registerPluginInstallCommands(): void {
     description: t(
       "从某个市场目录源安装/更新一个插件。默认弹壳确认卡；非交互调用（AI/脚本）必须显式传 yes:true，否则拒绝执行。",
     ),
+    category: "插件",
     params: [
       { name: "catalogUrl", type: "string", required: true, description: t("目录源地址（marketplace.json 的 HTTPS 直链）") },
       { name: "pluginId", type: "string", required: true, description: t("要装的插件 id（目录条目 id）") },
@@ -201,6 +203,7 @@ export function registerPluginInstallCommands(): void {
     id: "plugins.addSource",
     title: t("添加市场源"),
     description: t("把一个市场目录源登记进设置（不安装任何东西）。登记后各市场与浏览面可读到它。"),
+    category: "插件",
     params: [{ name: "catalogUrl", type: "string", required: true, description: t("目录源地址（marketplace.json 的 HTTPS 直链）") }],
     handler: async (...args: unknown[]) => {
       const raw = pick(args, "catalogUrl", 0);

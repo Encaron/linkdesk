@@ -1,6 +1,6 @@
 {
   "name": "linkdesk",
-  "version": "0.2.67",
+  "version": "0.2.68",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -80,6 +80,8 @@
     "catalog:official": "node scripts/sync-official-catalog.mjs",
     "catalog:official:selftest": "node scripts/sync-official-catalog.mjs --self-test",
     "backfill:catalog-identity": "node scripts/backfill-catalog-identity.mjs",
+    "audit:keybinding-surface": "node scripts/audit-keybinding-surface.mjs",
+    "audit:keybinding-surface:selftest": "node scripts/audit-keybinding-surface.mjs --self-test",
     "audit:plugin-prefix": "node scripts/plugin-css-prefix-audit.mjs",
     "audit:plugin-prefix:selftest": "node scripts/plugin-css-prefix-audit.mjs --self-test",
     "audit:runtime-style": "node scripts/runtime-style-audit.mjs",
