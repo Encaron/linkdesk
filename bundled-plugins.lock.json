@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-11-29T20:17:51.975Z",
+  "syncedAt": "2026-11-29T20:39:51.476Z",
   "note": "出厂种子的账（E6#101）。`seed:true` = 随包出厂（bootstrap 集，判据「断网零插件时用户能不能自救」）；`seed:false` = 纯市场（只登记，不随包）。谁随包是**数据**不是代码（硬约束 10）。刷新：npm run sync:bundled -- --latest；校验：npm run sync:bundled -- --offline。",
   "plugins": [
     {
@@ -54,9 +54,9 @@
     {
       "id": "settings",
       "repo": "Encaron/linkdesk-plugin-settings",
-      "version": "1.0.61",
-      "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.61/settings.linkdesk-plugin",
-      "fingerprint": "CHANGELOG.md:325a651fe7677c295b9628362c4e7d1e9b067c06ca3a38317d17472d3ad5f050\nLICENSE:66ade75576a2f04b7f1a11340b8141cf42a26d3a64bc441e3822e193291d3051\nREADME.md:60c6af07457cfdeefd5581fee63be64afbc717d32e2f6be1af9ac1405bfde3c1\nSettingsView-rKfbNZMh.js:82567bab64d5babdb91b6604f64fad79ce2a86ee9566ef28cbb6285b918d0d15\ndocs/readme/en.md:4d268d6acd4e86b38bef362d332ea35083bb0e0166772acc47864eb811fb7a79\ni18n/en.json:0f41c74173947fc7d8e7aca6cc59d0a62fb96baaace1509fbdce136e4bef82d8\nindex.bundle.css:5a51232bebd25e0eb6c3b07fa611d6503bf5cb4e1ade8a9f19a2cfb7822b37fd\nindex.bundle.js:43c235b6dfa852bc39ab9e8487f46902c27011bfbbf777d9ea73d37ae15518ca\nplugin.json:02ca2931b2c965933feaa23deaa243032cd833ed9f90e208628cb27b451029d5\nresources/cover.svg:5b25e65f4e2665d70cb940f705c3c27a49353cffe280e71357ed03ef7e208ac7\nresources/icon-bar.svg:43bb1a604f8c29fe8170b3a5583bb5bf9f7df9898973466f3419d7f7dfe0d64e\nresources/icon.svg:5b586cb531b5bcb665a3f6db07a8eee3be03052b432501d371ea607ec356f4df\nviews/SettingsView.bundle.js:0bb40e582cc07ed7d8d01ac9ab69540af9c2ad9a7437d9bb2f05eb14665b473a",
+      "version": "1.0.62",
+      "downloadUrl": "https://github.com/Encaron/linkdesk-plugin-settings/releases/download/v1.0.62/settings.linkdesk-plugin",
+      "fingerprint": "CHANGELOG.md:0941ecb301037f9e23f710aed45f89a65c9461df370cd9de2c2a3bf0f3dc5c14\nLICENSE:66ade75576a2f04b7f1a11340b8141cf42a26d3a64bc441e3822e193291d3051\nREADME.md:60c6af07457cfdeefd5581fee63be64afbc717d32e2f6be1af9ac1405bfde3c1\nSettingsView-rKfbNZMh.js:82567bab64d5babdb91b6604f64fad79ce2a86ee9566ef28cbb6285b918d0d15\ndocs/readme/en.md:4d268d6acd4e86b38bef362d332ea35083bb0e0166772acc47864eb811fb7a79\ni18n/en.json:0f41c74173947fc7d8e7aca6cc59d0a62fb96baaace1509fbdce136e4bef82d8\nindex.bundle.css:a68ca509245c4b542bea2a45bc8ca348e27cab9e1a38dc3ea0db7528ee7181eb\nindex.bundle.js:43c235b6dfa852bc39ab9e8487f46902c27011bfbbf777d9ea73d37ae15518ca\nplugin.json:b935741ab78439c2478a9eec1b0d3fda53ed151f5ebb95240b6f5eac5d0fcac4\nresources/cover.svg:5b25e65f4e2665d70cb940f705c3c27a49353cffe280e71357ed03ef7e208ac7\nresources/icon-bar.svg:43bb1a604f8c29fe8170b3a5583bb5bf9f7df9898973466f3419d7f7dfe0d64e\nresources/icon.svg:5b586cb531b5bcb665a3f6db07a8eee3be03052b432501d371ea607ec356f4df\nviews/SettingsView.bundle.js:0bb40e582cc07ed7d8d01ac9ab69540af9c2ad9a7437d9bb2f05eb14665b473a",
       "seed": true
     },
     {
