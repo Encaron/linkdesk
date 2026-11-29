@@ -37,9 +37,9 @@ describe("判据① no-duplicate-nav（导航渲染单一实现）", () => {
   it("非 /shared/ 文件渲染 nav-item/label/count = 红，行号准", () => {
     withPlugin({ "src/views/foo.tsx": `export const A = () => ${NAV_ROW};` }, (root) => {
       const r = runNoDuplicateNavCheck(root);
-      expect(r.violations).toHaveLength(1);
-      expect(r.violations[0].file).toContain("foo.tsx");
-      expect(r.violations[0].message).toContain("自造导航");
+      expect(r.violations).toHaveLength(2); // 行内两层都带 nav 片段（外层 item ＋ 内层 label）＝各报一次
+      expect(r.violations.every((v) => v.file.includes("foo.tsx"))).toBe(true);
+      expect(r.violations.every((v) => v.message.includes("自造导航"))).toBe(true);
     });
   });
 

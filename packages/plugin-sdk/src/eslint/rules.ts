@@ -485,4 +485,8 @@ export const linkdeskRuleMap: Record<string, Rule.RuleModule> = {
   // 照文案写的 disable-next-line 不报「Definition for rule was not found」。
   "no-bare-error-throw": NOOP_CHECK_RULE,
   "no-reserved-shell-error-code": NOOP_CHECK_RULE,
+  // T3-3（2026-11-30）：归一化组件复用腿（`checks/ui-reuse.ts`）的两个 id——哑规则同上，
+  // 让 settings 仓照报错文案写的 disable-next-line（renderControl 裸 string 控件豁免）不报 not-found。
+  "no-duplicate-nav": NOOP_CHECK_RULE,
+  "no-raw-form-control": NOOP_CHECK_RULE,
 };
