@@ -41,3 +41,5 @@ docs/02-Electron架构/插件生态与发布/03-插件市场/18-通知系统全�
 docs/02-Electron架构/插件生态与发布/插件规范化层/00-整理档案.md	L3.7 已收官（六轮全收官）；`plugins/marketplace/…` 引用随外移永久失效。
 docs/02-Electron架构/插件生态与发布/插件规范化层/02-元数据链路归一.md	L3.7 已收官；`plugins/marketplace/…` 引用随外移永久失效。
 docs/02-Electron架构/插件生态与发布/插件规范化层/03-官方插件补齐.md	L3.7 已收官；`plugins/{marketplace,settings,lang-defaults}/…` 引用随外移永久失效。
+docs/02-Electron架构/_archive/E1/	E1 已收官并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E2/	E2 已收官并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
