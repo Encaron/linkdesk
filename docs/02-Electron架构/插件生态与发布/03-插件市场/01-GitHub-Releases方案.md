@@ -1,6 +1,6 @@
 # GitHub Releases——插件市场后端
 
-> 🔵 **非新能力（2026-09-05 塌平收编）**：本次改动仅插件目录塌平单根（`plugins/builtin|user` → `plugins/<id>`）现状路径文本同步，零新增 `window.linkdesk.*` / `contributes.*` 面。塌平决策见 [../01-插件独立构建/09-插件目录塌平决策.md](../01-插件独立构建/09-插件目录塌平决策.md)。
+> 🔵 **非新能力（2026-09-05 塌平收编）**：本次改动仅插件目录塌平单根（`plugins/builtin|user` → `plugins/<id>`）现状路径文本同步，零新增 `window.linkdesk.*` / `contributes.*` 面。塌平决策见 [../01-插件独立构建/09-插件目录塌平决策.md](../../_archive/E6/01-插件独立构建/09-插件目录塌平决策.md)。
 
 > 对应任务：E6#15-#16。用 GitHub Releases 作为免费文件存储 + marketplace.json 作为插件目录。
 
