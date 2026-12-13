@@ -1,7 +1,7 @@
 # create-linkdesk-plugin 脚手架
 
 > 🔵 **非新能力（2026-09-05 塌平收编）**：本次改动仅插件目录塌平单根（`plugins/builtin|user` → `plugins/<id>`）参照路径文本同步，零新增 `window.linkdesk.*` / `contributes.*` 面。塌平决策见 [09-插件目录塌平决策.md](../01-插件独立构建/09-插件目录塌平决策.md)。
-> 🔵 **非新能力（2026-09-11，E6#94 template v2）**：本轮只改**模板形状**（多几个文件、少一行字段、文案换写法），**不新增任何壳 API / 不新增 contribute 贡献点**——文中出现的 `contributes.*` 全是「引用既有贡献点做对照」。判据见 [插件规范化层/05-脚手架换代](../插件规范化层/05-脚手架换代.md)。
+> 🔵 **非新能力（2026-09-11，E6#94 template v2）**：本轮只改**模板形状**（多几个文件、少一行字段、文案换写法），**不新增任何壳 API / 不新增 contribute 贡献点**——文中出现的 `contributes.*` 全是「引用既有贡献点做对照」。判据见 [插件规范化层/05-脚手架换代](../../_archive/E6/插件规范化层/05-脚手架换代.md)。
 
 > 🔵 **非新能力（2026-09-11，E6#95c/#95e 门禁与发布）**：模板形状**由 `scripts/check-scaffold.mjs` 8 条断言守**（§七·五），
 > 本包**进了 npm 发布基线**（§七）——**同样零新增壳 API / 零新增贡献点**。执行期实测发现并修掉两件真事故：**模板 `gitignore` 改名防 npm 丢弃**（§九.5）、**补本包 `.npmrc` 防发布落镜像源**（§七 坑①）。
@@ -82,7 +82,7 @@ packages/create-linkdesk-plugin/
           └── en.json            # **只放 src/ 里真被 t() 读过的 key**（见 §九.2）
 ```
 
-**v2 新增 6 件**（`README.md` / `CHANGELOG.md` / `.gitignore` / `resources/icon.svg` / `package.json` 两个 script / `.vscode` 注释）——缺口对照表见 [插件规范化层/05 §一](../插件规范化层/05-脚手架换代.md)。
+**v2 新增 6 件**（`README.md` / `CHANGELOG.md` / `.gitignore` / `resources/icon.svg` / `package.json` 两个 script / `.vscode` 注释）——缺口对照表见 [插件规范化层/05 §一](../../_archive/E6/插件规范化层/05-脚手架换代.md)。
 
 **E6#102（L7 第 7.5 轮）新增 4 件**（`.github/workflows/ci.yml` / `scripts/ci-verify.mjs` /
 `vitest.config.ts` / `vitest.setup.ts`）——「**新插件一建出来就自带门禁**」从此是默认行为，不是每仓手加。
@@ -141,7 +141,7 @@ function createPlugin(name) {
 - **既有目录**：非空即拒绝（exit 1），不静默覆盖。
 - **选项白名单**：只认 `--no-git` / `--help`（`-h`），**别的 `-` 开头一律报错退出**——`--nogit` 这种拼错若被静默忽略，作者会以为仓建好了。
 - **作者名**：`git config user.name` → 兜底 `you`。
-- **`{{date}}` 只注入 `CHANGELOG.md` 的初始段标题**——格式必须是 `## v<版本>（YYYY-MM-DD）`，那是市场「更改日志」页签切段的解析依据（[插件规范化层/02](../插件规范化层/02-元数据链路归一.md)）。**注入错格式 = 作者第一个插件就显示不了更新记录。**
+- **`{{date}}` 只注入 `CHANGELOG.md` 的初始段标题**——格式必须是 `## v<版本>（YYYY-MM-DD）`，那是市场「更改日志」页签切段的解析依据（[插件规范化层/02](../../_archive/E6/插件规范化层/02-元数据链路归一.md)）。**注入错格式 = 作者第一个插件就显示不了更新记录。**
 - **成功输出（v2）**：`cd` / `npm install` / `npm run dev` / `npm run validate` / `npm run build` + **把 `README.md` 指出来**（目录契约靠这一步被看见）+ 指向 `docs/03-插件制造/`；**不提 `publish` 本身**，但建了仓就把「接 GitHub 远端」那两行印出来（§一）。
 
 ### 三·一、🔴 建仓（E6#103 · L7 第 7.6 轮）——照抄 `cargo new` 的三语义
@@ -401,7 +401,7 @@ npm 自动识别 `create-*` 前缀包名为 `npm create` 的别名：
 > ③ 发布**已改异步**——CLI 打印 `+ pkg@version` 时包可能还没上架（**实测 plugin-sdk `0.1.10` 约 3.5 分钟后**才查到），中途重发吃 `E409 …previously staged version`。**判据落在 `npm view`，不落在发布命令的输出上。**（本包 0.1.3 实测约 15 秒上架）
 > ④ **npm 恒定丢弃名为 `.gitignore` 的模板文件**（见 §九.5）——模板里那份必须叫 `gitignore`。
 
-> 🔴 **发了才动版本号**（层铁律「不发就别动版本号」）：`0.1.0 → 0.1.1` 的 bump 与发布**同批**完成，`npm run release:mark` 记基线——**前提是它已进 [门禁基线](../插件规范化层/06-门禁扩域与验收.md)**。
+> 🔴 **发了才动版本号**（层铁律「不发就别动版本号」）：`0.1.0 → 0.1.1` 的 bump 与发布**同批**完成，`npm run release:mark` 记基线——**前提是它已进 [门禁基线](../../_archive/E6/插件规范化层/06-门禁扩域与验收.md)**。
 > ✅ **2026-09-11（E6#95e + #94g）已照此执行**：先把它纳入基线（G4，否则 `release:mark` 也记不到它），再 bump `0.1.1` + 真发 + `release:mark`，`npm view create-linkdesk-plugin version` = `0.1.1` 实测一致。
 >
 > ✅ **2026-09-14（E6#103 · L7 7.6）：`0.1.2 → 0.1.3` 已 bump ＋ 已真发 ＋ 已 `release:mark`**（用户点头后执行）。
@@ -435,7 +435,7 @@ npm 自动识别 `create-*` 前缀包名为 `npm create` 的别名：
 > （只验一边 = 半边门禁），负控走 `node scripts/check-scaffold.mjs --self-test`（拿两个桩 CLI 复跑同一段
 > 判据：**不建仓 ⇒ 情形① 必红** / **无脑建仓 ⇒ 情形② 必红**）。⇒ 本门禁**需要 git 在 PATH 上**。
 
-**八条逐条验过红灯**（表见 [06 §三](../插件规范化层/06-门禁扩域与验收.md)）——**改模板后不用手动比对，跑 `npm run check` 即可**。
+**八条逐条验过红灯**（表见 [06 §三](../../_archive/E6/插件规范化层/06-门禁扩域与验收.md)）——**改模板后不用手动比对，跑 `npm run check` 即可**。
 
 ---
 
