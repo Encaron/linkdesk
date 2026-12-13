@@ -12,10 +12,12 @@ vi.mock("serialport", () => {
   class MockSerialPort {
     static list = vi.fn(async () => []);
     static instances: MockSerialPort[] = [];
+    static options: Array<Record<string, unknown>> = [];
     isOpen = false;
     private handlers = new Map<string, Array<(...args: unknown[]) => void>>();
-    constructor() {
+    constructor(options: Record<string, unknown>) {
       MockSerialPort.instances.push(this);
+      MockSerialPort.options.push(options);
     }
     open(cb: (err: Error | null) => void): void {
       this.isOpen = true;
@@ -31,7 +33,9 @@ vi.mock("serialport", () => {
     write(): void {
       /* no-op */
     }
-    set(_opts: unknown, cb: (err: Error | null) => void): void {
+    setCalls: Array<Record<string, unknown>> = [];
+    set(opts: Record<string, unknown>, cb: (err: Error | null) => void): void {
+      this.setCalls.push(opts);
       cb(null);
     }
     on(ev: string, fn: (...args: unknown[]) => void): MockSerialPort {
@@ -90,6 +94,36 @@ describe("serial-service 多口 Map 化（E5.8#26）", () => {
     const statuses = serialService.getStatus();
     expect(statuses).toHaveLength(2);
     expect(statuses.map((s) => s.portName).sort()).toEqual(["COM3", "COM4"]);
+  });
+
+  it("开口气不碰 DTR——hupcl:false（默认 true 会在打开口时拉 DTR，触发一键下载/复位电路）", async () => {
+    await open("COM3");
+    const sp = await import("serialport");
+    const options = (sp.SerialPort as unknown as { options: Array<Record<string, unknown>> }).options;
+    expect(options.at(-1)?.hupcl).toBe(false);
+  });
+
+  it("DTR/RTS 幂等——开完口补发 false 不发控制线请求（CDC 桥收到一次就复位一次板子）", async () => {
+    await open("COM3");
+    await serialService.setDtr(false, "COM3");
+    await serialService.setRts(false, "COM3");
+
+    const calls = (mockPorts.at(-1) as unknown as { setCalls: unknown[] }).setCalls;
+    expect(calls).toHaveLength(0);
+  });
+
+  it("DTR/RTS 变化——两线一起下发，且不把另一条线顺手清掉", async () => {
+    await open("COM3");
+    await serialService.setRts(true, "COM3");
+    await serialService.setDtr(true, "COM3");
+    await serialService.setDtr(false, "COM3");
+
+    const calls = (mockPorts.at(-1) as unknown as { setCalls: unknown[] }).setCalls;
+    expect(calls).toEqual([
+      { dtr: false, rts: true },
+      { dtr: true, rts: true },
+      { dtr: false, rts: true },
+    ]);
   });
 
   it("同口二开拒绝——不顶替先开者（D8）", async () => {

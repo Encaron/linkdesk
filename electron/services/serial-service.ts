@@ -51,6 +51,10 @@ interface PortState {
   isClosing: boolean;
   portName: string;
   baudRate: number;
+  /** 控制线当前逻辑电平——open 时按构造配置初始化为 {dtr:false, rts:false}（hupcl:false / rtscts:false）。
+   *  幂等判据：值没变就**不发** SET_CONTROL_LINE_STATE——DAPLink 这类 CDC 桥每收到一次控制线请求
+   *  就复位一次目标板，插件开完口再「补发一次 false」= 开一次口重启一次板子。 */
+  lineState: { dtr: boolean; rts: boolean };
 }
 
 /** 未声明归属的口（壳/无主打开）——注册表要求 owner 非空；连坐名单要把它排除 */
@@ -185,10 +189,16 @@ class SerialService {
         stopBits: stopBits as 1 | 2,
         parity: parity as 'none' | 'even' | 'odd' | 'mark' | 'space',
         autoOpen: false,
+        // 🔴 hupcl=false：serialport 默认 true，Windows 打开口即 DTR_CONTROL_ENABLE、关闭时再丢 DTR——
+        // 这一对沿会触发 CH340/DAPLink 的一键下载/复位电路，表现为「一开串口板子就重启」。
+        // 壳只负责开/关/读写；DTR/RTS 由插件显式 setDtr/setRts（复位命令）控制，不在 open 时擅自动线。
+        hupcl: false,
       }),
       isClosing: false,
       portName: deviceKey,
       baudRate: cfg.baudRate,
+      // 与上面构造参数一致：hupcl:false ⇒ DTR 未使能；rtscts 未开 ⇒ RTS 未使能
+      lineState: { dtr: false, rts: false },
     };
 
     await new Promise<void>((resolve, reject) => {
@@ -362,26 +372,43 @@ class SerialService {
 
   // ── DTR / RTS 控制信号（对标 Rust set_dtr / set_rts）──
 
+  /** 统一落线（幂等 + 两线一起下发）：
+   *  - 值没变 ⇒ 直接返回，**不发** SET_CONTROL_LINE_STATE。CDC 桥（实测立创 DAPLink）收到一次
+   *    控制线请求就复位一次目标板；插件每次开完口都会补发保存的握手值（默认 false/false），
+   *    旧实现照发 ⇒ 用户明明把开关关着，开一次口板子还是重启一次。
+   *  - 值变了 ⇒ 两条线一起下发：serialport 原生 set 对未指定字段按 false 处理，
+   *    单字段调用会顺手把另一条线清掉（setDtr 顺手清 RTS）。
+   *  - lineState 在 open 时初始化为 {dtr:false, rts:false}，与构造参数（hupcl:false / rtscts:false）一致。 */
+  private async applyLineState(
+    state: PortState,
+    next: Partial<{ dtr: boolean; rts: boolean }>,
+  ): Promise<void> {
+    const dtr = next.dtr ?? state.lineState.dtr;
+    const rts = next.rts ?? state.lineState.rts;
+    if (dtr === state.lineState.dtr && rts === state.lineState.rts) return;
+
+    const label = next.dtr === undefined ? 'RTS' : 'DTR';
+    await new Promise<void>((resolve, reject) => {
+      state.port.set({ dtr, rts }, (err) => {
+        if (err) reject(new Error(`设置 ${label} 失败: ${err.message}`));
+        else {
+          state.lineState = { dtr, rts };
+          resolve();
+        }
+      });
+    });
+  }
+
   async setDtr(enable: boolean, portName?: string): Promise<void> {
     const state = this.getPort(portName);
     if (!state.port.isOpen) throw new Error('串口未打开');
-    await new Promise<void>((resolve, reject) => {
-      state.port.set({ dtr: enable }, (err) => {
-        if (err) reject(new Error(`设置 DTR 失败: ${err.message}`));
-        else resolve();
-      });
-    });
+    await this.applyLineState(state, { dtr: enable });
   }
 
   async setRts(enable: boolean, portName?: string): Promise<void> {
     const state = this.getPort(portName);
     if (!state.port.isOpen) throw new Error('串口未打开');
-    await new Promise<void>((resolve, reject) => {
-      state.port.set({ rts: enable }, (err) => {
-        if (err) reject(new Error(`设置 RTS 失败: ${err.message}`));
-        else resolve();
-      });
-    });
+    await this.applyLineState(state, { rts: enable });
   }
 }
 
