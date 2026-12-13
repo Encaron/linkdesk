@@ -51,3 +51,4 @@ docs/02-Electron架构/_archive/E5.6/	E5.6 已收官/废弃并移入历史区；
 docs/02-Electron架构/_archive/E4/	E4 已收官/被取代并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
 docs/02-Electron架构/_archive/E5/	E5 已收官/被取代并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
 docs/02-Electron架构/_archive/E5.7/	E5.7 已收官/被取代并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E5.8/	E5.8 已封存并移入历史区；原文记录的是当时路径，不改写以免篡改历史。

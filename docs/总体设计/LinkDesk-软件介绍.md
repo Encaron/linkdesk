@@ -567,7 +567,7 @@ V2.6 的变体："机制建了，但默认值是危险的，每个消费方都�
 
 ## 五、当前执行——E5.8 归一化基建
 
-> **进度（2026-08-20）：96 任务 16 Phase，57/96 已勾。Phase 0–5.7 收官，Phase 6 多串口进行中。** 进度唯一真相源：`docs/02-Electron架构/归一化基建/E5.8-执行清单.md`。
+> **进度（2026-08-20）：96 任务 16 Phase，57/96 已勾。Phase 0–5.7 收官，Phase 6 多串口进行中。** 进度唯一真相源：`docs/02-Electron架构/_archive/E5.8/E5.8-执行清单.md`。
 
 ### E5.8 在做什么——四个支柱 + 两次收尾
 
@@ -608,7 +608,7 @@ preload 暴露面 poolExposed satisfies PoolExposed  ← 编译期钉死，缺�
 | 9 | 可拖出面板（类型 A）——PanelZone ⤢ detachPanel |
 | 10 | 壳半业务外推——外观玻璃态（surface/background + BackgroundLayer + Slider，#50.6–50.12） |
 
-设计文档：多串口 [`01-多串口设计.md`](../02-Electron架构/归一化基建/多串口/01-多串口设计.md)、面板窗口 [`面板窗口形态档案.md`](../02-Electron架构/归一化基建/面板窗口/面板窗口形态档案.md)、外观玻璃态 [`02-外观玻璃态设计.md`](../02-Electron架构/归一化基建/壳半业务外推/02-外观玻璃态设计.md)。
+设计文档：多串口 [`01-多串口设计.md`](../02-Electron架构/归一化基建/多串口/01-多串口设计.md)、面板窗口 [`面板窗口形态档案.md`](../02-Electron架构/归一化基建/面板窗口/面板窗口形态档案.md)、外观玻璃态 [`02-外观玻璃态设计.md`](../02-Electron架构/_archive/E5.8/壳半业务外推/02-外观玻璃态设计.md)。
 
 ---
 
@@ -901,7 +901,7 @@ E4 做文件树和 Monaco 编辑器。E5 铺铁轨——归一化、消灭硬编
 
 5. **跟着 VS Code 走。** 不要自创交互模式。不确定怎么做的时候，先翻 VS Code 源码——它已经替你踩了十年坑。E5.7 的 Zone 模型对标 VS Code SidebarPart + EditorPart + PanelPart + OverlayWidget。三态互转（main/modal/detached）完全对标 VS Code 三 Editor Part——脱出窗口与漂移面板已立案 E5.8 Phase 8/9（壳内悬浮面板 + 可拖出面板）。
 
-6. **🔥 E5.8 是当前任务——归一化基建。** 96 任务 16 Phase（57/96 已勾，2026-08-20：Phase 0–5.7 收官，Phase 6 多串口进行中）。E5.7 极简Pool 已于 2026-08-16 收官（1 BrowserWindow + 1 WebContentsView = 3 进程固定，插件零改动，净删 ~1,400 行）。E5.8 核心是契约生成——`linkdesk.d.ts` + `@linkdesk/contracts` + 运行期校验，第三方作者拿到「唯一真相源」。进度唯一真相源：`docs/02-Electron架构/归一化基建/E5.8-执行清单.md`。
+6. **🔥 E5.8 是当前任务——归一化基建。** 96 任务 16 Phase（57/96 已勾，2026-08-20：Phase 0–5.7 收官，Phase 6 多串口进行中）。E5.7 极简Pool 已于 2026-08-16 收官（1 BrowserWindow + 1 WebContentsView = 3 进程固定，插件零改动，净删 ~1,400 行）。E5.8 核心是契约生成——`linkdesk.d.ts` + `@linkdesk/contracts` + 运行期校验，第三方作者拿到「唯一真相源」。进度唯一真相源：`docs/02-Electron架构/_archive/E5.8/E5.8-执行清单.md`。
 
 7. **E5.5 和 E5.6 都是冻结分支——不要在上面改代码。** E5.5 的 Per-Tab WebView 代码完成了历史使命（证明多 WebView 路线能走通），然后光荣退役。E5.6 双Pool 执行到 51% 冻结——清单只留历史，剩余任务已分流进 E5.7，E5.7 已收官。所有新工作在 **e5.8 分支**。
 
