@@ -23,7 +23,7 @@
 | 源码 | [src/components/shared/number-input/NumberInput.tsx](../../../../src/components/shared/number-input/NumberInput.tsx) ＋ [NumberInput.css](../../../../src/components/shared/number-input/NumberInput.css)（同夹两件，**无测试文件**） |
 | 分发 | 经 `@linkdesk/ui` 出口（`packages/linkdesk-ui/src/index.ts:36` —— 只 re-export 壳源码，**不拷源码**）⇒ 改壳一处即可 |
 | 谁在跑 | 官方各仓里凡声明 `type:"number"` 或 `uiHint:"fontSize"` 的配置项（壳侧今天 2 个键：`window.zoomLevel` / `app.uiFontScale`） |
-| 通用叫法 | stepper / spinbox（Ant Design `InputNumber`、Element Plus `el-input-number` 是同一族）；**VS Code 没有对应件**（用的是原生 spinner），[VSCode对照表](../../../02-Electron架构/E5_核心归一化与壳重构_待执行/05-收尾/VSCode对照表.md) 记的是「LinkDesk 独有」 |
+| 通用叫法 | stepper / spinbox（Ant Design `InputNumber`、Element Plus `el-input-number` 是同一族）；**VS Code 没有对应件**（用的是原生 spinner），[VSCode对照表](../../../02-Electron架构/_archive/E5/05-收尾/VSCode对照表.md) 记的是「LinkDesk 独有」 |
 | 来历 | E5#57：替掉原生 `<input type="number">` 的 spinner（明暗主题下外观不统一） |
 
 ## 三、今天长什么样（三个病灶，逐条有证据）
