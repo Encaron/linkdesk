@@ -43,3 +43,8 @@ docs/02-Electron架构/插件生态与发布/插件规范化层/02-元数据链�
 docs/02-Electron架构/插件生态与发布/插件规范化层/03-官方插件补齐.md	L3.7 已收官；`plugins/{marketplace,settings,lang-defaults}/…` 引用随外移永久失效。
 docs/02-Electron架构/_archive/E1/	E1 已收官并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
 docs/02-Electron架构/_archive/E2/	E2 已收官并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E3/	E3 已收官/废弃并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E3.5/	E3.5 已收官/废弃并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E3.6/	E3.6 已收官/废弃并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E5.5/	E5.5 已收官/废弃并移入历史区；原文记录的是当时路径，不改写以免篡改历史。
+docs/02-Electron架构/_archive/E5.6/	E5.6 已收官/废弃并移入历史区；原文记录的是当时路径，不改写以免篡改历史。

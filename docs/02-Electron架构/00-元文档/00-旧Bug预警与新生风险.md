@@ -527,5 +527,5 @@ grep -r "localStorage" src/  # 确认存储位置正确
 > - `memory: quality-commandments` — Encaron 的终极质量要求
 > - `memory: e6-remaining-decisions-2026-09-14` — 侧栏↔标签页双向同步规则
 > - `memory: nullish-vs-falsy-boundary` — `||` vs `??`
-> - `E1_Electron迁移_暂定/06-实施顺序.md` — 执行分层与纪律
+> - `../_archive/E1/06-实施顺序.md` — 执行分层与纪律
 > - `E3_多WebView与壳收尾_暂定/01-E3a-多WebView进程隔离.md` — IPC 协议与 WebView 管理

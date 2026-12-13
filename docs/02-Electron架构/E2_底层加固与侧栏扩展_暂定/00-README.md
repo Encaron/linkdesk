@@ -21,5 +21,5 @@
 
 > 归档原文只作历史证据，不再随代码更新；当前结论以 `99-收口` 与现行规范为准。
 
-> **← 上一阶段：** [E1 — Electron 迁移](../00-元文档/E1_Electron迁移_暂定/00-README.md)
+> **← 上一阶段：** [E1 — Electron 迁移](../E1_Electron迁移_暂定/00-README.md)
 > **→ 下一阶段：** [E3 — 多 WebView 与壳收尾](../E3_多WebView与壳收尾_暂定/00-README.md)
