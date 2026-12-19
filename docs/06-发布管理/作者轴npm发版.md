@@ -68,6 +68,8 @@ npm run docs:check     # 与真源逐字节比对
 cd packages/<包> && npm publish --registry=https://registry.npmjs.org   # packages/ 下的四根
 cd contracts     && npm publish --registry=https://registry.npmjs.org   # contracts 进目录发，见 §三 ②
 
+# ③b 仅暂存发布需要（令牌类型见 §三 ⑥）：维护者到 npmjs.com 账户设置「Staged Packages」页签批量批准（一次 2FA）
+#    `npm stage list --json` 看编号与状态——validating＝npm 还在校验，转 staged 后才能批
 # ④ 记基线（壳仓根）——联网核对货架 latest == 本地 version，不符就拒收
 npm run release:mark
 
@@ -119,6 +121,8 @@ node scripts/prepublish-auth-preflight.mjs --github   # 只探 SDK 那把 PAT
 🔴 探针**不判**到期日与写权限（读不出来 / 验不了，见脚本头「域外声明」）；**到期日现值只记一份**——memory `version-and-release`，**换钥匙时同笔更新那里**（本档不写日期，免得两处漂移）。
 
 ---
+
+**⑥ 🔴 npm 令牌不再无条件直发（2026-12-19 发 v0.2.68 时实测）。** npm 已收紧「绕过两步验证」的令牌。当天重建的 granular token **没勾 Bypass two-factor authentication** ⇒ `npm publish` 先回 `EOTP`（要一次性验证码）；在真实窗口里走完浏览器授权**仍被拒**——`403 E_STAGE_REQUIRED`「This token can only publish to a staging area」。AI 的 shell 不是终端，连授权流程都起不动，只会直接报错。两条正路：**(a) 暂存发布**——`npm stage publish`（不需 2FA，任何令牌都行，支持 `--dry-run`）→ 维护者在 npmjs.com 账户设置「Staged Packages」页签批量批准（一次 2FA），或 `npm stage approve <id>`；**(b) 勾了 Bypass 的令牌**照旧直发——npm 公告：2026-07-31 起这类令牌已受限做管理操作，**直接发布最晚到 2027-02-28**，之后只剩 (a) 与 trusted publishing。⛔ 版本号进了暂存区就不能再直发同一个号；⛔ 非终端环境里 `npm publish` 报 `EOTP` 就说明这把令牌不能免验证直发——直接改走 (a)，别让用户去做浏览器授权（实测授权过了仍被拒）。出处：[npm staged publishing](https://docs.npmjs.com/staged-publishing)、[GitHub changelog](https://blog.github.com/changelog/2026-07-31-restricting-npm-bypass-2fa-granular-access-tokens/)。
 
 ## 四、发布后自检（三步，缺一不可）
 
