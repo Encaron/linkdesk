@@ -1,13 +1,28 @@
 # Changelog
 
-## v0.2.68（2026-11-30）
+## v0.2.68（2026-12-19）
 
 ### feat
 
-- 🎛️ **命令契约面增补（快捷键页改版·A 棒）**：`LinkDeskCommand` 增 `pluginId`（命令归属，getCommands DTO 早已携带、契约类型补写一致）与 `hiddenInKeybindings`（`true`＝不进键盘快捷键页——判据是元数据照 `userOnly` 先例，⛔ 不做 id 名单）；manifest `contributes.commands[].hiddenInKeybindings` 声明面（schema 四份拷贝同步：live/SDK/作者文档/zh），注册表条目、池注册 meta、loader 占位注册全链透传。
+- 🧩 **插件「随包／重要／可更新」三事实分家**：旧 `core` 标记退役（硬切，无兼容别名）——随包＝出厂种子（lock `seed`，构建期事实）；重要＝`essential: true`（只表示「插件详情／已装列表不显示卸载按钮」，且只有随包件可声明）；可更新＝住所 `updatable`（唯一更新判据，另两者不参与）。插件市场「全部更新」不再跳过随包插件、也不再把它们谎报成「已是最新」。
+- 🎛️ **键盘快捷键页的命令契约面增补**：`LinkDeskCommand` 增 `pluginId`（命令归属，getCommands DTO 早已携带、契约类型补写一致）与 `hiddenInKeybindings`（`true`＝不进键盘快捷键页——判据是元数据照 `userOnly` 先例，⛔ 不做 id 名单）；manifest `contributes.commands[].hiddenInKeybindings` 声明面（schema 四份拷贝同步：live/SDK/作者文档/zh），注册表条目、池注册 meta、loader 占位注册全链透传。
 - 🙈 **6 条程序性／UI 内部命令标 `hiddenInKeybindings`**：`quickpick.show`、`app.aboutCopy`、`update.releaseNotesSelect/Retry/Refresh/DismissBanner`（均 `when:"false"` 程序性——绑键无意义）。
 - 🏷️ `plugins.listCatalog / installFromCatalog / addSource` 补 `category: "插件"`（命令面板分组缺口清零）。
-- 📏 新增只报不拦 audit：`npm run audit:keybinding-surface`（快捷键页消费面盘点——壳缺 category／hidden 清单／官方插件容器缺口对账，容器不在场明示降级；`--self-test` 负控真跑）。
+- 🎨 **品牌 logo 彩色显示**：壳声明共享图标 `app.brand`（单源 `public/assets/logo.svg`）；共享图标新增彩色渲染档 `render:image`——品牌 logo 不再被压成黑色色块。
+- 🌐 **插件界面文字跟随软件语言**：共享 hook `useHostLanguage`（随 `@linkdesk/ui` 0.2.83 供货）——切换语言后插件即时刷新，无需重启；插件自建 i18n 实例同样生效（i18n ＋ 宿主 `app.language` 配置事件双通道）。壳本体补 25 条英文，跨仓翻译覆盖审计 0 缺译。
+- 📦 **随包插件更新**：editor 1.0.31 → 1.0.34 · file-tree 1.0.41 → 1.0.44 · serial-monitor 1.0.46 → 1.0.47 · settings 1.0.56 → 1.0.62 · marketplace 1.4.38 → 1.4.43 · lang-defaults 1.0.85 → 1.0.86。
+
+### fix
+
+- 🔌 **打开串口不再扰动 DTR**（`hupcl:false`）：CH340 / DAPLink 这类带「一键下载／复位」电路的设备，不会再在端口打开的瞬间被意外复位。`setDtr` / `setRts` 值没变就不发控制线请求；变化时两线一起下发，不顺手清掉另一条线。
+- 🗂️ **命令分类显示修正**：命令分类改由宿主边界解析（壳词典／插件命名空间各走各的来源）。
+- 🛡️ **设备能力闸收紧**：属主未知的设备能力请求一律回 `ECAPABILITY`（判定单源 `capability.ts`）。
+
+### docs
+
+- 🧾 **对插件作者——命令声明检查加严**：manifest `activation` 改为必填（与 loader 单一真相）；`validate` 对缺 `returns` / `example` 报黄灯（软约束）；`check-command-contract` 转 `--strict`，官方仓缺口清零。manifest 旧 `core` 字段退役，改用 `essential`（仅随包件可声明；本地／目录安装声明 `essential:true` 会被拒装）。
+- 🧰 **作者轴 npm 更新**：`@linkdesk/contracts` 0.1.63（`pluginId` / `hiddenInKeybindings` / `essential`；`PluginLocalInstallReason` 的 `core-forbidden` 改名 `essential-forbidden`）；`@linkdesk/plugin-sdk` 0.1.127（归一化组件复用门禁两腿：`no-duplicate-nav` 导航单一实现、`no-raw-form-control` view 层裸表单控件；`no-cached-resolved-text` 腿；两 id 注册哑规则——`disable` 不报 not-found）；`@linkdesk/ui` 0.2.83（`useHostLanguage`、彩色 `PluginIcon`）；`@linkdesk/plugin-docs` 0.1.112（组件速查补 `useHostLanguage`、schema 同步）。
+- 📏 新增只报不拦的 audit：`npm run audit:keybinding-surface`（快捷键页消费面盘点——壳缺 category／hidden 清单／官方插件容器缺口对账，容器不在场明示降级；`--self-test` 负控真跑）。
 
 ## v0.2.67（2026-11-25）
 
